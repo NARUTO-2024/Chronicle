@@ -121,7 +121,7 @@ print(row["id"], sample["history"]["current_input"]["event"]["text"])
 | --- | --- |
 | [Direct chat](WavAgentBench/chat/evaluate.py) | Check factual accuracy and consistency with the user persona. Any tool call or delegation scores zero. |
 | [Local tool use](WavAgentBench/tool/evaluate.py) | Check the tool name, arguments, reply against the tool receipt, and persona fit. Report native environment verification separately. |
-| [Delegation and relay](WavAgentBench/runners/eval_chronicle_ckpt70.py) | Score the reply, persona fit, coordination action, and information transfer. For worker updates, score faithful reporting and persona fit. |
+| [Delegation and relay](WavAgentBench/runners/eval_chronicle_ckpt.py) | Score the reply, persona fit, coordination action, and information transfer. For worker updates, score faithful reporting and persona fit. |
 | [End-to-end](WavAgentBench/runners/eval_chronicle_e2e.py) | Report native task completion, mean turn score, and user experience (1–5). |
 
 [Model inference](inference/) · [Harness profiles](WavAgentBench/harness/profiles/) · [Custom model templates](WavAgentBench/runners/templates/)
@@ -136,7 +136,7 @@ hf download li-Chronicle/WavAgentBench --repo-type dataset \
   --include 'chat/samples/*' --include 'single/single_turn/samples/*' \
   --include 'multi/single_turn/samples/*' --local-dir datasets/wavagentbench
 
-python WavAgentBench/runners/eval_chronicle_ckpt70.py \
+python WavAgentBench/runners/eval_chronicle_ckpt.py \
   --data-root datasets/wavagentbench --harness gander \
   --tracks chat single_single_turn multi_single_turn --dry-run
 ```

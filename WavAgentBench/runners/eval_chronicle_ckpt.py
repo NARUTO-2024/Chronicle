@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Executable WavAgentBench evaluation runner for Chronicle (ckpt-70 / local Omni server).
+"""Executable WavAgentBench evaluation runner for Chronicle (ckpt / local Omni server).
 
 Supports decoupled data loading from `huggingface/wavagentbench/`, full static
 harness embedding (`gander`, `realtime_venus`, `amphionlive`), pluggable judge
@@ -162,11 +162,11 @@ def eval_single_turn_sample(
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Evaluate Chronicle ckpt-70 (or local Omni server) on decoupled WavAgentBench.")
-    parser.add_argument("--checkpoint", default="", help="Path to Chronicle ckpt-70 checkpoint (informational when using --endpoint).")
+    parser = argparse.ArgumentParser(description="Evaluate Chronicle ckpt (or local Omni server) on decoupled WavAgentBench.")
+    parser.add_argument("--checkpoint", default="", help="Path to Chronicle ckpt checkpoint (informational when using --endpoint).")
     parser.add_argument("--endpoint", default="", help="Local Omni HTTP endpoint (e.g., http://127.0.0.1:19960) for live inference.")
     parser.add_argument("--data-root", type=Path, required=True, help="Path to decoupled huggingface/wavagentbench dataset.")
-    parser.add_argument("--output-dir", type=Path, default=Path("./outputs/wavagentbench_ckpt70"))
+    parser.add_argument("--output-dir", type=Path, default=Path("./outputs/wavagentbench_ckpt"))
     parser.add_argument("--harness", default="gander", choices=["gander", "realtime_venus", "amphionlive"])
     parser.add_argument(
         "--tracks",
@@ -182,15 +182,15 @@ def main() -> None:
     profile = load_profile(args.harness)
     registry = ProviderRegistry.from_file(args.providers_config) if args.providers_config else ProviderRegistry.default_env_registry()
 
-    print(f"[WavAgentBench ckpt-70] Harness: {args.harness} | DataRoot: {args.data_root}")
-    print(f"[WavAgentBench ckpt-70] Providers: {registry.list_providers()} | Env: {LocalDockerBackend.__name__}, {AgenticUserSimulator.__name__}")
+    print(f"[WavAgentBench ckpt] Harness: {args.harness} | DataRoot: {args.data_root}")
+    print(f"[WavAgentBench ckpt] Providers: {registry.list_providers()} | Env: {LocalDockerBackend.__name__}, {AgenticUserSimulator.__name__}")
 
     if args.dry_run:
         for track in args.tracks:
             sdir = args.data_root / TRACK_TO_SUBDIR[track] / "samples"
             cnt = sum(1 for p in sdir.iterdir() if p.is_dir()) if sdir.is_dir() else 0
             print(f"  [dry-run] track={track} sample_dirs={cnt}")
-        print("[WavAgentBench ckpt-70] Dry-run passed.")
+        print("[WavAgentBench ckpt] Dry-run passed.")
         return
 
     if not args.endpoint:
@@ -198,7 +198,7 @@ def main() -> None:
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
     judge_name, judge_client = registry.sample_for_role("judge")
-    print(f"[WavAgentBench ckpt-70] Live endpoint={args.endpoint} | Judge provider={judge_name}")
+    print(f"[WavAgentBench ckpt] Live endpoint={args.endpoint} | Judge provider={judge_name}")
 
     for track in args.tracks:
         if track not in ("chat", "single_single_turn", "multi_single_turn"):

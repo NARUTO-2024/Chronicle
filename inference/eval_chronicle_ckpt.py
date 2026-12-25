@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Unified inference & evaluation launcher for Chronicle (ckpt-70).
+"""Unified inference & evaluation launcher for Chronicle (ckpt).
 
 Demonstrates running:
   1. VoiceBench (`--suite voicebench`)
@@ -15,9 +15,9 @@ from pathlib import Path
 
 
 def main() -> None:
-    parser = argparse.ArgumentParser(description="Chronicle ckpt-70 Evaluation Launcher")
+    parser = argparse.ArgumentParser(description="Chronicle ckpt Evaluation Launcher")
     parser.add_argument("--suite", required=True, choices=["voicebench", "fdb_v3", "wavagentbench"])
-    parser.add_argument("--checkpoint", required=True, help="Path to Chronicle ckpt-70 directory.")
+    parser.add_argument("--checkpoint", required=True, help="Path to Chronicle ckpt directory.")
     parser.add_argument("--data-root", required=True, help="Path to benchmark dataset directory.")
     parser.add_argument("--output-dir", required=True, help="Output directory for predictions and scores.")
     parser.add_argument("--harness", default="gander", choices=["gander", "realtime_venus", "amphionlive", "native"])
@@ -33,7 +33,7 @@ def main() -> None:
     else:
         cmd = [
             sys.executable,
-            str(repo_root / "WavAgentBench" / "runners" / "eval_chronicle_ckpt70.py"),
+            str(repo_root / "WavAgentBench" / "runners" / "eval_chronicle_ckpt.py"),
             "--checkpoint",
             args.checkpoint,
             "--data-root",

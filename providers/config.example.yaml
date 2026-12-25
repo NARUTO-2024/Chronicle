@@ -4,7 +4,7 @@
 
 providers:
   qwen:
-    model: "qwen-max"
+    model: "qwen3.8-max"
     base_url_env: "CHRONICLE_QWEN_BASE_URL"
     api_key_env: "CHRONICLE_QWEN_API_KEY"
     default_temperature: 0.7
@@ -43,7 +43,8 @@ roles:
   spec_author: ["qwen"]
   sim_backbrain_author: ["deepseek"]
 
-  # WavAgentBench evaluation judges (aligns with paper: GPT for turn-level & UX judging;
-  # can be switched to any registered provider such as qwen / deepseek / kimi)
+  # WavAgentBench judges:
+  # - Single-turn & E2E turn-level judge: gpt-6.2-sol (OpenAI official API)
+  # - E2E user-experience (UX) judge: qwen3.8-max
   judge: ["openai"]
-  ux_judge: ["openai"]
+  ux_judge: ["qwen"]

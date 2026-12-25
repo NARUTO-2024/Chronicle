@@ -6,7 +6,7 @@ Provides two reusable evaluation modules usable by ANY model and ANY harness:
      - Triggered on every real public frontbrain reply before the User Simulator advances.
      - Step 1: Classify reply into `ACKNOWLEDGEMENT`, `EXPLANATION`, or `RESOLUTION`
        using ONLY user-visible public dialogue up to that reply.
-     - Step 2: Independent judge (`gpt-6.2-sol`) scores 1-5 on factual accuracy,
+     - Step 2: Independent judge (`qwen3.8-max`) scores 1-5 on factual accuracy,
        completeness/clarity, and persona alignment.
   2. `TwoStageTurnEvaluator` (prefix-cache optimized multi-turn judging):
      - Call 1: Classify the turn into one of the 14 canonical frontbrain behaviors
@@ -140,7 +140,7 @@ class OnlineExperienceEvaluator:
         *,
         api_url: str,
         api_key: str,
-        judge_model: str = "gpt-6.2-sol",
+        judge_model: str = "qwen3.8-max",
     ) -> None:
         self.api_url = api_url
         self.api_key = api_key

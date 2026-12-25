@@ -204,7 +204,7 @@ class AgenticUserSimulator:
         )
         if not self.api_url.endswith("/chat/completions"):
             self.api_url = self.api_url.rstrip("/") + "/chat/completions"
-        self.model = model or os.environ.get("USERSIM_MODEL") or "qwen3.8-flash"
+        self.model = model or os.environ.get("USERSIM_MODEL") or "qwen3.8-max"
         self.workspace_root = workspace_root
         self.max_dialogue_window = max_dialogue_window
 

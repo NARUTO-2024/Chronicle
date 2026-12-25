@@ -47,42 +47,106 @@ def secondary_settings():
     return {k.arg: ast.literal_eval(k.value) for k in calls[0].keywords if k.arg in {'api_key', 'base_url'}}
 
 
-class QwenChat:
-    """Official OpenAI API chat transport for multi-task E2E judging and simulation.
+_TURN_JUDGE_ROLES = frozenset({'turn_judge'})
 
-    Default model: `gpt-6.2-sol` (https://developers.openai.com/zh-Hans/api/docs/models/gpt-6.2-sol).
-    Configure credentials via `OPENAI_API_KEY` (and optional `OPENAI_BASE_URL`, `JUDGE_MODEL`).
+
+def _is_gpt6_model(model: str) -> bool:
+    m = (model or '').strip().lower()
+    return m.startswith(('gpt-6', 'gpt-5', 'o1', 'o3', 'o4'))
+
+
+def resolve_role_transport(role: str) -> dict:
+    """Resolve model, base_url, and api_key independently per role.
+
+    - `turn_judge`: defaults to `gpt-6.2-sol` (OpenAI official API, `OPENAI_API_KEY`).
+    - `user_simulator`, `framework_matcher`, `native_tau_judge`, and other E2E actor/UX roles:
+      default to `qwen3.8-max` (`QWEN_API_KEY` / `CHRONICLE_QWEN_API_KEY`).
+    """
+    if role in _TURN_JUDGE_ROLES:
+        model = (os.environ.get('JUDGE_MODEL') or os.environ.get('OPENAI_MODEL') or 'gpt-6.2-sol').strip() or 'gpt-6.2-sol'
+        base_url = (os.environ.get('OPENAI_BASE_URL') or 'https://api.openai.com/v1').rstrip('/')
+        api_key_envs = ('OPENAI_API_KEY', 'JUDGE_API_KEY')
+    else:
+        model = (os.environ.get('USERSIM_MODEL') or os.environ.get('QWEN_MODEL') or 'qwen3.8-max').strip() or 'qwen3.8-max'
+        base_url = (os.environ.get('QWEN_BASE_URL') or os.environ.get('CHRONICLE_QWEN_BASE_URL') or os.environ.get('OPENAI_BASE_URL') or 'https://dashscope.aliyuncs.com/compatible-mode/v1').rstrip('/')
+        api_key_envs = ('QWEN_API_KEY', 'CHRONICLE_QWEN_API_KEY', 'OPENAI_API_KEY')
+    return {'role': role, 'model': model, 'base_url': base_url, 'api_key_envs': api_key_envs}
+
+
+class QwenChat:
+    """Role-aware OpenAI-compatible transport for multi-task E2E runtime.
+
+    Strictly separates model & endpoint configuration by role:
+      - `turn_judge` -> `gpt-6.2-sol` (OpenAI official API: no `temperature`, uses `max_completion_tokens`;
+        tool calling uses Responses API if ever invoked).
+      - `user_simulator` / `framework_matcher` / `native_tau_judge` -> `qwen3.8-max`.
     """
 
     def __init__(self, directory, role):
         bootstrap()
         self.directory, self.role = Path(directory), role
-        self.model = os.environ.get('JUDGE_MODEL', os.environ.get('OPENAI_MODEL', 'gpt-6.2-sol')).strip() or 'gpt-6.2-sol'
-        self.base_url = os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
+        cfg = resolve_role_transport(role)
+        self.model = cfg['model']
+        self.base_url = cfg['base_url']
+        self._api_key_envs = cfg['api_key_envs']
         self.secondary = None
         self.retry = RetryAudit(directory, role)
         self.options = retry_options()
 
+    def _resolve_api_key(self) -> str:
+        for env_name in self._api_key_envs:
+            val = os.environ.get(env_name, '').strip()
+            if val:
+                return val
+        raise RuntimeError(
+            f'Missing API key for role={self.role!r} (model={self.model!r}): '
+            f'export one of {", ".join(self._api_key_envs)}.'
+        )
+
     def _openai_call(self, messages, tools, json_mode):
         from openai import OpenAI
-        api_key = (os.environ.get('OPENAI_API_KEY') or os.environ.get('JUDGE_API_KEY') or '').strip()
-        if not api_key:
-            raise RuntimeError('Missing OpenAI API key: export OPENAI_API_KEY before running evaluation.')
+        api_key = self._resolve_api_key()
         if self.secondary is None:
             self.secondary = OpenAI(api_key=api_key, base_url=self.base_url, timeout=240, max_retries=0)
-        kw = dict(
-            model=self.model,
-            messages=messages,
-            max_completion_tokens=4096,
-            temperature=0.0,
-        )
-        if tools:
-            kw['tools'] = tools
-            kw['tool_choice'] = 'auto'
-            kw['parallel_tool_calls'] = False
-        elif json_mode:
-            kw['response_format'] = {'type': 'json_object'}
-        result = self.secondary.chat.completions.create(**kw)
+
+        if _is_gpt6_model(self.model):
+            # GPT-6.2 series: Chat Completions does NOT accept `temperature`; tool calls use Responses API.
+            if tools:
+                result = self.secondary.responses.create(
+                    model=self.model,
+                    input=messages,
+                    tools=tools,
+                    max_output_tokens=4096,
+                )
+                text = getattr(result, 'output_text', '') or ''
+                return {
+                    'message': {'role': 'assistant', 'content': text},
+                    'finish_reason': 'stop',
+                    'request_id': getattr(result, 'id', None),
+                }
+            kw = dict(
+                model=self.model,
+                messages=messages,
+                max_completion_tokens=4096,
+            )
+            if json_mode:
+                kw['response_format'] = {'type': 'json_object'}
+            result = self.secondary.chat.completions.create(**kw)
+        else:
+            kw = dict(
+                model=self.model,
+                messages=messages,
+                max_tokens=4096,
+                temperature=0.0,
+            )
+            if tools:
+                kw['tools'] = tools
+                kw['tool_choice'] = 'auto'
+                kw['parallel_tool_calls'] = False
+            elif json_mode:
+                kw['response_format'] = {'type': 'json_object'}
+            result = self.secondary.chat.completions.create(**kw)
+
         return {
             'message': result.choices[0].message.model_dump(exclude_none=True),
             'finish_reason': result.choices[0].finish_reason,

@@ -71,19 +71,22 @@ def validate_semantic_result(value, expected, dialogue):
 
 def _wire_judge(messages, config):
     if not config or not config.get("api_key") or not config.get("base_url"):
-        raise ValueError("Semantic communication requires the trusted Qwen judge transport")
-    if config.get("model", "qwen3.8-max") != "qwen3.8-max":
-        raise ValueError("This acceptance revision requires qwen3.8-max")
+        raise ValueError("Semantic communication requires a configured judge transport (api_key and base_url)")
+    model = str(config.get("model") or "qwen3.8-max").strip() or "qwen3.8-max"
+    is_gpt6 = model.lower().startswith(("gpt-6", "gpt-5", "o1", "o3", "o4"))
     if config.get("transport") == "dashscope":
-        payload = {"model": "qwen3.8-max", "input": {"messages": messages},
+        payload = {"model": model, "input": {"messages": messages},
                    "parameters": {"result_format": "message", "temperature": 0,
                                   "top_p": 0.01, "top_k": 0, "enable_search": False,
                                   "enable_thinking": False, "max_tokens": 8192,
                                   "response_format": {"type": "json_object"}}}
         endpoint = config["base_url"].rstrip("/") + "/services/aigc/multimodal-generation/generation"
     else:
-        payload = {"model": "qwen3.8-max", "messages": messages, "temperature": 0,
-                   "response_format": {"type": "json_object"}}
+        payload = {"model": model, "messages": messages, "response_format": {"type": "json_object"}}
+        if is_gpt6:
+            payload["max_completion_tokens"] = 4096
+        else:
+            payload["temperature"] = 0
         endpoint = config["base_url"].rstrip("/") + "/chat/completions"
     request = urllib.request.Request(endpoint, data=json.dumps(payload).encode(),
         headers={"Content-Type": "application/json", "Authorization": "Bearer " + config["api_key"]})
@@ -110,9 +113,10 @@ def semantic_communication(source, messages, *, judge_config=None, judge=None):
               "public_dialogue": dialogue}
     request = [{"role": "system", "content": PROMPT},
                {"role": "user", "content": json.dumps(inputs, ensure_ascii=False)}]
+    judge_model = str((judge_config or {}).get("model") or "qwen3.8-max").strip() or "qwen3.8-max"
     attempts = []
     for _ in range(3):
-        attempt = {"request": {"model": "qwen3.8-max", "messages": request}}
+        attempt = {"request": {"model": judge_model, "messages": request}}
         attempts.append(attempt)
         try:
             if judge is None:
@@ -122,7 +126,7 @@ def semantic_communication(source, messages, *, judge_config=None, judge=None):
                 answer = judge(messages=request, json_output=True)
             attempt["response"] = answer
             items = validate_semantic_result(json.loads(answer["content"]), expected, dialogue)
-            return {"version": VERSION, "status": "ok", "judge_model": "qwen3.8-max",
+            return {"version": VERSION, "status": "ok", "judge_model": judge_model,
                     "reward": float(all(row["met"] for row in items)), "items": items,
                     "attempts": attempts, "evidence_scope": "public assistant speech only"}
         except (ValueError, KeyError, TypeError) as exc:

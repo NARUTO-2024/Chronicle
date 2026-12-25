@@ -55,6 +55,11 @@ class ProviderSpec:
         return key
 
 
+def _is_openai_no_temp_model(model: str) -> bool:
+    m = (model or "").strip().lower()
+    return m.startswith(("gpt-6", "gpt-5", "o1", "o3", "o4"))
+
+
 class OpenAICompatClient:
     """Thin wrapper around the standard `openai.OpenAI` SDK client."""
 
@@ -80,15 +85,35 @@ class OpenAICompatClient:
         tools: list[dict[str, Any]] | None = None,
         temperature: float | None = None,
         max_tokens: int | None = None,
+        max_completion_tokens: int | None = None,
         response_format: dict[str, Any] | None = None,
         extra_body: dict[str, Any] | None = None,
     ) -> Any:
+        is_gpt6 = _is_openai_no_temp_model(self.spec.model)
+        eff_max = (
+            max_completion_tokens
+            if max_completion_tokens is not None
+            else (self.spec.default_max_tokens if max_tokens is None else max_tokens)
+        )
+        # GPT-6.2 series tool calling uses the OpenAI Responses API
+        if is_gpt6 and tools:
+            resp_kwargs: dict[str, Any] = {
+                "model": self.spec.model,
+                "input": messages,
+                "tools": tools,
+                "max_output_tokens": eff_max,
+            }
+            return self._get_client().responses.create(**resp_kwargs)
+
         kwargs: dict[str, Any] = {
             "model": self.spec.model,
             "messages": messages,
-            "temperature": self.spec.default_temperature if temperature is None else temperature,
-            "max_tokens": self.spec.default_max_tokens if max_tokens is None else max_tokens,
         }
+        if is_gpt6:
+            kwargs["max_completion_tokens"] = eff_max
+        else:
+            kwargs["temperature"] = self.spec.default_temperature if temperature is None else temperature
+            kwargs["max_tokens"] = eff_max
         if tools:
             kwargs["tools"] = tools
         if response_format:
@@ -96,6 +121,8 @@ class OpenAICompatClient:
         merged_extra = dict(self.spec.extra_body)
         if extra_body:
             merged_extra.update(extra_body)
+        if is_gpt6:
+            merged_extra.pop("enable_thinking", None)
         if merged_extra:
             kwargs["extra_body"] = merged_extra
         return self._get_client().chat.completions.create(**kwargs)
@@ -156,7 +183,7 @@ class ProviderRegistry:
         reg.register(
             ProviderSpec(
                 name="qwen",
-                model=os.environ.get("CHRONICLE_QWEN_MODEL", "qwen-max"),
+                model=os.environ.get("CHRONICLE_QWEN_MODEL", "qwen3.8-max"),
                 base_url_env="CHRONICLE_QWEN_BASE_URL",
                 api_key_env="CHRONICLE_QWEN_API_KEY",
             )
@@ -201,10 +228,11 @@ class ProviderRegistry:
         reg.bind_role("user_simulator", hetero_pool)
         reg.bind_role("back_brain", hetero_pool)
         reg.bind_role("teacher_front_brain", hetero_pool)
-        # Turn-level judge & UX experience judge default to OpenAI/GPT when configured (matching paper protocol)
+        # Turn-level judge defaults to OpenAI (gpt-6.2-sol); E2E UX judge defaults to Qwen (qwen3.8-max)
         default_judge = ["openai"] if "openai" in configured else ([configured[0]] if configured else ["openai"])
+        default_ux_judge = ["qwen"] if "qwen" in configured else ([configured[0]] if configured else ["qwen"])
         reg.bind_role("judge", default_judge)
-        reg.bind_role("ux_judge", default_judge)
+        reg.bind_role("ux_judge", default_ux_judge)
         reg.bind_role("spec_author", [configured[0]] if configured else ["qwen"])
         reg.bind_role("sim_backbrain_author", ["deepseek"] if "deepseek" in configured else ([configured[0]] if configured else ["deepseek"]))
         return reg

@@ -333,16 +333,19 @@ def call_judge_llm(
         endpoint = f"{endpoint}/chat/completions"
 
     eff_retries = max(1, retries)
-    body = json.dumps(
-        {
-            "model": model,
-            "messages": messages,
-            "temperature": 0.0,
-            "max_completion_tokens": 2048,
-            "response_format": {"type": "json_object"},
-        },
-        ensure_ascii=False,
-    ).encode("utf-8")
+    is_gpt6 = (model or "").strip().lower().startswith(("gpt-6", "gpt-5", "o1", "o3", "o4"))
+    payload: dict[str, Any] = {
+        "model": model,
+        "messages": messages,
+        "response_format": {"type": "json_object"},
+    }
+    if is_gpt6:
+        # GPT-6.2 Chat Completions omits `temperature` and uses `max_completion_tokens`
+        payload["max_completion_tokens"] = 2048
+    else:
+        payload["temperature"] = 0.0
+        payload["max_tokens"] = 2048
+    body = json.dumps(payload, ensure_ascii=False).encode("utf-8")
     last_err: Exception | None = None
     for attempt in range(eff_retries):
         try:

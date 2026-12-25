@@ -142,10 +142,8 @@ def eval_single_turn_sample(
     )
     resp = judge_client.chat(
         req_msgs,
-        temperature=0.0,
-        max_tokens=1024,
+        max_completion_tokens=1024,
         response_format={"type": "json_object"},
-        extra_body={"enable_thinking": False},
     )
     raw_verdict = resp.choices[0].message.content or "{}"
     verdict = validate_verdict(raw_verdict, evaluator_mode=eval_mode)

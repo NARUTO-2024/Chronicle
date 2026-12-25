@@ -79,7 +79,7 @@ def deepseek_chat(
     ticket = None
     if route_dir:
         try:
-            from . import maas_chat
+            from . import openai_chat as maas_chat
             ticket, _ = maas_chat.select_route(model, role=role)
         except Exception:
             ticket = None
@@ -106,7 +106,7 @@ def deepseek_chat(
         started = time.monotonic()
         if ticket is not None:
             try:
-                from . import maas_chat
+                from . import openai_chat as maas_chat
                 maas_chat.record_route(ticket, role, model, "gateway", "dispatch")
             except Exception:
                 pass
@@ -122,7 +122,7 @@ def deepseek_chat(
                 raise ValueError("DeepSeek returned reasoning tokens despite thinking disabled")
             if ticket is not None:
                 try:
-                    from . import maas_chat
+                    from . import openai_chat as maas_chat
                     maas_chat.record_route(
                         ticket, role, model, "gateway", "success",
                         elapsed_seconds=round(time.monotonic() - started, 3),
@@ -138,7 +138,7 @@ def deepseek_chat(
                 pass
             if ticket is not None:
                 try:
-                    from . import maas_chat
+                    from . import openai_chat as maas_chat
                     maas_chat.record_route(
                         ticket, role, model, "gateway", "failure",
                         http_status=err.code, error_type="HTTPError",
@@ -153,7 +153,7 @@ def deepseek_chat(
         except (URLError, OSError, ValueError) as err:
             if ticket is not None:
                 try:
-                    from . import maas_chat
+                    from . import openai_chat as maas_chat
                     maas_chat.record_route(
                         ticket, role, model, "gateway", "failure",
                         error_type=type(err).__name__,

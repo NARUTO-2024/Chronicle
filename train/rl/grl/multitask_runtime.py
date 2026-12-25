@@ -129,7 +129,7 @@ async def run_branch(config, task, branchdir, seed, branch_id):
     import gander_snapshot.common as native_common
     bind_output_root(common, native_common, Path(__file__).resolve().parents[1], config=config)
     if models:
-        from .maas_multitask import install
+        from .openai_multitask import install
         install(config, models)
     environment = importlib.import_module('environment')
     training = importlib.import_module('training_runtime')

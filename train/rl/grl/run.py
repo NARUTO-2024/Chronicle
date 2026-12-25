@@ -76,7 +76,7 @@ def branch_wall_clock_for_task(config, task):
 
 
 def validate_config(config):
-    from .maas_actors import PROVIDER
+    from .openai_actors import PROVIDER
     if config.get('actor_provider') not in (None, PROVIDER):
         raise ValueError('Unknown user simulator/backbrain actor provider')
     training = read(config['training_config'])
@@ -383,7 +383,7 @@ async def collect_group(config, config_path, task, group_dir, endpoints, *, poli
     elif canonical_hash(read(task_path)) != canonical_hash(task):
         raise ValueError('Resume task identity changed')
     group_id = batch_id + '-' + task['sample_id']
-    from .maas_actors import PROVIDER, episode_models, task_models
+    from .openai_actors import PROVIDER, episode_models, task_models
     if config.get('actor_provider') == PROVIDER and nex_pool is None:
         selection = task_models(config['seed'], task['sample_id'])
         receipt = group_dir / 'actor_models.json'
@@ -445,7 +445,7 @@ async def collect_group(config, config_path, task, group_dir, endpoints, *, poli
         wall_clock_limit = branch_wall_clock_for_task(config, task)
         branch_started_at = time.monotonic()
         branch_deadline = (branch_started_at + float(wall_clock_limit)) if wall_clock_limit is not None else None
-        from .nex_trajectories import BranchWallClockTimeout
+        from .local_docker_transport import BranchWallClockTimeout
         result = None
         for attempt in range(first_attempt, attempts):
             branch_id = logical_id + '-a' + str(attempt)
@@ -528,7 +528,7 @@ async def collect_group(config, config_path, task, group_dir, endpoints, *, poli
                             policy_endpoint=endpoint,
                         )
                 elif nex_pool is not None:
-                    from .nex_trajectories import collect_native_branch
+                    from .local_docker_transport import collect_native_branch
                     async def episode(sandbox):
                         models = await asyncio.to_thread(episode_models, branch_config, task)
                         return await nex_episode(sandbox, config=branch_config, task=task,
@@ -941,18 +941,18 @@ async def score_group(config, task, group_dir, endpoints, branches, *, policy_ve
 def execute(config_path, *, smoke=False, train=False, nex_episode=None):
     from .rollout_pool import start_pool
     from .multitask_provenance import verify_runtime
-    from .maas_actors import PROVIDER, api_key
+    from .openai_actors import PROVIDER, api_key
     from .docker_nodes import require_nodes
     config = read(config_path)
     validate_config(config)
     sim_enabled = bool((config.get('sim_backbrain') or {}).get('enabled'))
     nex = None if sim_enabled else config.get('nex')
     if sim_enabled:
-        from .maas_chat import configure_routing
+        from .openai_chat import configure_routing
         configure_routing(config)
         nodes = []
     elif nex:
-        from .maas_chat import configure_routing
+        from .openai_chat import configure_routing
         configure_routing(config)
         from .training_chitchat import POLICY
         if config.get('training_chitchat') != POLICY:
@@ -965,7 +965,7 @@ def execute(config_path, *, smoke=False, train=False, nex_episode=None):
         if nex.get('main_cpu') != 1 or nex.get('docker_cpu') != 4:
             raise ValueError('Each trajectory requires one controller CPU and four Docker workload CPUs')
         if nex_episode is None:
-            from .nex_native import run_episode as nex_episode
+            from .local_docker_transport import run_episode as nex_episode
         nex_key = os.environ.pop('NEX_API_KEY', None)
         if not nex_key:
             raise RuntimeError('The NEX scheduler requires NEX_API_KEY')
@@ -1193,8 +1193,8 @@ def execute(config_path, *, smoke=False, train=False, nex_episode=None):
                         gates = {} if (nex or sim_enabled) else {n['name']: asyncio.Semaphore(n['rl_max_processes']) for n in load_nodes(live_config)}
                         provider = nex_pool = None
                         if nex:
-                            from .nex_trajectories import NexProvider, TrajectoryPool
-                            provider = NexProvider(nex, nex_key, nested=not bool(nex.get('template_id')))
+                            from .local_docker_transport import ContainerProvider, TrajectoryPool
+                            provider = ContainerProvider(nex, nex_key, nested=not bool(nex.get('template_id')))
                             nex_pool = TrajectoryPool(provider, parallel=nex['max_instances'])
                         async def collect_script(group_index, task):
                             if task.get('training_mode') == 'independent':
@@ -1386,21 +1386,57 @@ def execute(config_path, *, smoke=False, train=False, nex_episode=None):
             'at': time.time()})
 
 
+def main_from_config(
+    cfg: dict,
+    *,
+    dataset: dict | None = None,
+    provider_pool=None,
+    mode: str = "live_docker",
+    smoke: bool = False,
+    train: bool = True,
+    execute_run: bool = True,
+):
+    """Programmatic entrypoint invoked by `train/rl/train_rl.py`.
+
+    Materializes the resolved RL config (binding the loaded HuggingFace Parquet
+    dataset and `ProviderRegistry` pool), then invokes `execute()` or `plan()`.
+    """
+    from .openai_chat import configure_routing
+
+    resolved = dict(cfg)
+    if mode == "simulated_backbrain":
+        sim_cfg = dict(resolved.get("sim_backbrain") or {})
+        sim_cfg["enabled"] = True
+        resolved["sim_backbrain"] = sim_cfg
+    if dataset is not None:
+        resolved.setdefault("runtime_dataset_summary", {k: len(v) for k, v in dataset.items()})
+    configure_routing(resolved, provider_pool=provider_pool)
+
+    work_dir = Path(resolved.get("output_dir") or "./work_rl").resolve()
+    work_dir.mkdir(parents=True, exist_ok=True)
+    cfg_path = work_dir / "resolved_rl_config.json"
+    cfg_path.write_text(json.dumps(resolved, indent=2, ensure_ascii=False), encoding="utf-8")
+
+    if not execute_run:
+        return plan(resolved, smoke=smoke)
+    return execute(str(cfg_path), smoke=smoke, train=train)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--config', default=str(Path(__file__).resolve().parents[1] / 'configs/run.dsw8_maas.json'))
+    parser.add_argument('--config', default=str(Path(__file__).resolve().parents[1] / 'configs/stage3_rl_live_docker.json'))
     parser.add_argument('--smoke', action='store_true')
     parser.add_argument('--execute', action='store_true')
     parser.add_argument('--train', action='store_true', help='After real rollout, update on all selected cards')
-    parser.add_argument('--nex-episode-module', help='Trusted scheduler module exporting async run_episode')
+    parser.add_argument('--episode-module', help='Optional scheduler module exporting async run_episode')
     args = parser.parse_args()
     if not args.execute:
         print(json.dumps(plan(read(args.config), smoke=args.smoke), ensure_ascii=False, indent=2))
     else:
         episode = None
-        if args.nex_episode_module:
+        if args.episode_module:
             from importlib import import_module
-            episode = import_module(args.nex_episode_module).run_episode
+            episode = import_module(args.episode_module).run_episode
         execute(args.config, smoke=args.smoke, train=args.train, nex_episode=episode)
 
 

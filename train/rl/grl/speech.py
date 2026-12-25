@@ -64,7 +64,7 @@ def _get_fallback_queue(endpoints: list[str]):
 async def synthesize_dedicated(http, endpoint, request, audit, *, fallback_endpoints=None):
     """Synthesize via atomic least-queued router or dynamically across all healthy TTS endpoints."""
     import httpx
-    from . import maas_retry
+    from . import openai_retry as maas_retry
     from .tts_router import read_cached_tts_receipt, wait_cpfs_audio_ready
 
     dest = Path(request['destination']).resolve()

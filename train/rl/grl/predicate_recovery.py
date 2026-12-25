@@ -351,8 +351,8 @@ def call_docker(config, command):
 
 async def sandbox_checkpoint(transport, restore=False):
     """Store the verified rootfs images and writable bind mounts in one Parent slot."""
-    from .nex_files import shell, upload
-    from .nex_transport import SHARED
+    from .local_docker_transport import shell, upload
+    from .local_docker_transport import SHARED
 
     box = transport.box
     directory = (

@@ -95,7 +95,7 @@ def restart_state(config, tasks, smoke=False, *, _seen=()):
         or timeout_and_replay or restart.get('purpose') == 'predicate_teacher_change'
     )
     if simulator_switch:
-        from .maas_chat import QWEN_ONLY, QWEN38
+        from .openai_chat import QWEN_ONLY, QWEN38
         _require(config.get('maas_role_profile') == QWEN_ONLY and
                  source['judge'] == config['judge'] and config['judge']['model'] == QWEN38 and
                  source.get('predicate_sibling') == config.get('predicate_sibling'),

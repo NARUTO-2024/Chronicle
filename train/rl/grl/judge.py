@@ -7,7 +7,7 @@ import sys
 
 from .contracts import canonical_hash, parse_judge_reply
 from .io import append, read, write_new
-from .maas_retry import Exhausted
+from .openai_retry import Exhausted
 from .benchmark_local import (
     DIMENSIONS, PROTOCOL, benchmark_root, candidate_input, canonical_checklist, evidence_mode,
     input_kind, protocol_metadata, validate_verdict, judge_prompt,
@@ -31,8 +31,8 @@ def backend(config):
     frozen = validate_judge_config(config)
     if path not in sys.path:
         sys.path.insert(0, path)
-    from .maas_actors import QWEN_MODEL, WIRE_MODEL, fixed_judge
-    from .maas_chat import active_models
+    from .openai_actors import QWEN_MODEL, WIRE_MODEL, fixed_judge
+    from .openai_chat import active_models
     # Archived configs use the original vendor catalog name for their fixed Qwen judge.
     if config.get('model') == WIRE_MODEL and WIRE_MODEL not in active_models():
         config = {**config, 'model': QWEN_MODEL}

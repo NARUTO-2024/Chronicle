@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import os
 import subprocess
 import sys
 from pathlib import Path
@@ -16,6 +17,7 @@ def main() -> None:
     parser.add_argument("--data-dir", required=True, help="Path to HuggingFace Parquet dataset directory.")
     parser.add_argument("--work-dir", default="./work_sft", help="Working directory for materialized index and checkpoints.")
     parser.add_argument("--nproc-per-node", type=int, default=8, help="Number of GPUs per node.")
+    parser.add_argument("--dry-run", action="store_true", help="Validate Parquet loading and resolved SFT config without launching torchrun.")
     args, extra = parser.parse_known_args()
 
     work_dir = Path(args.work_dir)
@@ -24,22 +26,42 @@ def main() -> None:
     n_rows = export_parquet_to_jsonl(args.data_dir, jsonl_path)
     print(f"[Chronicle SFT] Loaded {n_rows:,} records from Parquet shards in {args.data_dir}")
 
-    cmd = [
-        "torchrun",
-        f"--nproc_per_node={args.nproc_per_node}",
-        "-m",
-        "mcpmft.cli",
-        "train",
-        "--config",
-        args.config,
-        "--train-data-path",
-        str(jsonl_path),
-        "--output-dir",
-        str(work_dir / "checkpoints"),
-        *extra,
-    ]
+    sft_root = str(Path(__file__).resolve().parent)
+    env = os.environ.copy()
+    env["PYTHONPATH"] = f"{sft_root}:{env['PYTHONPATH']}" if env.get("PYTHONPATH") else sft_root
+
+    if args.dry_run:
+        cmd = [
+            sys.executable,
+            "-m",
+            "mcpmft.cli",
+            "train",
+            "--config",
+            args.config,
+            "--train-data-path",
+            str(jsonl_path),
+            "--output-dir",
+            str(work_dir / "checkpoints"),
+            "--dry-run",
+            *extra,
+        ]
+    else:
+        cmd = [
+            "torchrun",
+            f"--nproc_per_node={args.nproc_per_node}",
+            "-m",
+            "mcpmft.cli",
+            "train",
+            "--config",
+            args.config,
+            "--train-data-path",
+            str(jsonl_path),
+            "--output-dir",
+            str(work_dir / "checkpoints"),
+            *extra,
+        ]
     print("[Chronicle SFT] Launching:", " ".join(cmd))
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, env=env)
 
 
 if __name__ == "__main__":

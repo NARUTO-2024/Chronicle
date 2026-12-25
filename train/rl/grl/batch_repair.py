@@ -63,7 +63,7 @@ def prepare(config, tasks, destination, fingerprint, version, *, write=True):
         if 'docker_memory_by_source' in config['nex']:
             rebound['nex']['docker_memory_by_source'] = config['nex']['docker_memory_by_source']
         if 'maas_http_retry_delays' in config:
-            from .maas_retry import ATTEMPT_TIMEOUT, DELAYS
+            from .openai_retry import ATTEMPT_TIMEOUT, DELAYS
             rebound['maas_http_retry_delays'] = list(DELAYS)
             rebound['rollout']['no_progress_seconds'] = 300
             rebound['collection_runtime']['technical_retry']['attempt_timeout_seconds'] = ATTEMPT_TIMEOUT

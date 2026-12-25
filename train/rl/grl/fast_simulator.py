@@ -32,9 +32,9 @@ import time
 from types import SimpleNamespace
 import uuid
 
-from . import maas_retry
+from . import openai_retry as maas_retry
 from .io import append
-from .maas_chat import ROUTER_ENV, chat_completion, select_route
+from .openai_chat import ROUTER_ENV, chat_completion, select_route
 
 
 MERGED_SINGLE_CONTRACT = """

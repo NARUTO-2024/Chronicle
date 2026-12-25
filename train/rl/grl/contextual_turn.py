@@ -83,7 +83,7 @@ def judge_json(judge, messages):
 
 
 def evaluate_qa(judge, item, grading, calls, reply, *, retries=0):
-    from .maas_retry import Exhausted
+    from .openai_retry import Exhausted
 
     errors = []
 
@@ -124,7 +124,7 @@ def evaluate_qa(judge, item, grading, calls, reply, *, retries=0):
 
 
 def evaluate_sft(judge, item, grading, calls, reply, *, retries=0):
-    from .maas_retry import Exhausted
+    from .openai_retry import Exhausted
 
     dims = grading["dimensions"]
     criteria = {k: grading[k] for k in ("behavior", "target", "persona", "evidence_cut")}
@@ -293,7 +293,7 @@ async def collect(config, task, directory, endpoints, *, policy_version, batch_i
                     )
                     break
                 if not current:
-                    from .maas_retry import Exhausted
+                    from .openai_retry import Exhausted
 
                     errors = []
 

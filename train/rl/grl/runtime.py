@@ -361,7 +361,7 @@ async def run_branch(config, task, branchdir, seed, *, branch_id=None):
     if config.get("execute") is not True:
         raise PermissionError("Live rollout requires execute=true; importing/planning never connects to Docker")
     if config.get('nex'):
-        from .nex_native import verify_binding
+        from .local_docker_transport import verify_binding
         verify_binding(config, branchdir)
     elif 'nodes_manifest' in config.get('docker', {}):
         from .docker_nodes import require_nodes
@@ -373,13 +373,13 @@ async def run_branch(config, task, branchdir, seed, *, branch_id=None):
     endpoint = config.get("policy_endpoint") or config.get("policy", {}).get("endpoint")
     if not policy_version or not endpoint:
         raise ValueError("Frozen policy_version and policy_endpoint required")
-    from .maas_actors import PROVIDER, api_key, task_models
+    from .openai_actors import PROVIDER, api_key, task_models
     maas = config.get('actor_provider') == PROVIDER
     if not maas or config.get('judge', {}).get('transport') != 'maas_chat':
         raise ValueError('Online branches require the MaaS role and judge routes')
     api_key()
     if config.get('nex'):
-        from .maas_actors import episode_models
+        from .openai_actors import episode_models
         if config.get('actor_models') != episode_models(config, task):
             raise ValueError('Native actor binding differs from the controller rollout')
     else:
@@ -449,7 +449,7 @@ async def run_branch(config, task, branchdir, seed, *, branch_id=None):
     _CLEANUP_FINALIZER = retain
     runtime.cleanup_environment = retain
     if config.get('nex'):
-        from .nex_native import bind_relocated_inputs
+        from .local_docker_transport import bind_relocated_inputs
         bind_relocated_inputs(worker, config)
     record, stage = worker.prepare(entry, branchdir)
     original_record = copy.deepcopy(record)
@@ -666,7 +666,7 @@ def main(argv=None):
                           "branch_id": args.branch_id, "seed": args.seed, "connections": 0}))
         return
     if config.get('nex'):
-        from .nex_native import verify_binding
+        from .local_docker_transport import verify_binding
         verify_binding(config, args.output)
     elif args.node or 'nodes_manifest' in config.get('docker', {}):
         from .docker_nodes import require_nodes, verify_local_identity

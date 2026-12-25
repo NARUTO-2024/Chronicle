@@ -423,8 +423,8 @@ def grade_parent(config, task, branch):
 
 def correct(config, script, event, d, applicable, *, audit_path=None, followup_decision=None):
     from .judge import public_output
-    from .maas_chat import QWEN38, select_route
-    from .maas_retry import scheduled_chat
+    from .openai_chat import QWEN38, select_route
+    from .openai_retry import scheduled_chat
 
     node = next(p for p in script["predicates"] if p["node_id"] == event["node_id"])
     c = d["candidates"][0]
@@ -750,7 +750,7 @@ def _clean_preinjection_attempt(directory):
 
 
 def _native_interruption(directory, error):
-    from .nex_trajectories import BranchWallClockTimeout
+    from .local_docker_transport import BranchWallClockTimeout
 
     if isinstance(error, BranchWallClockTimeout):
         return False
@@ -768,7 +768,7 @@ def _native_interruption(directory, error):
 
 
 async def _run_sibling_native(directory, identity, execute, *, retries=1, deadline=None):
-    from .nex_trajectories import BranchWallClockTimeout
+    from .local_docker_transport import BranchWallClockTimeout
 
     if type(retries) is not int or retries not in (0, 1):
         raise ValueError("Sibling native retries must be zero or one")
@@ -976,8 +976,8 @@ def _select_batch_sibling_plan(config, groups, tasks, scripts, *, isolated_outpu
 
 
 async def collect_siblings(config, groups, tasks, batch, endpoints, pool, episode, *, trial=None, isolated_outputs=False):
-    from .maas_actors import episode_models
-    from .nex_trajectories import collect_native_branch
+    from .openai_actors import episode_models
+    from .local_docker_transport import collect_native_branch
 
     scripts = data(config)[3]
     rollout_cfg = config.get("rollout") or {}
@@ -1197,7 +1197,7 @@ async def collect_siblings(config, groups, tasks, batch, endpoints, pool, episod
                 sibling_deadline = (time.monotonic() + float(wall_clock_limit)) if wall_clock_limit is not None else None
 
             async def execute(child_dir):
-                from .nex_trajectories import BranchWallClockTimeout
+                from .local_docker_transport import BranchWallClockTimeout
 
                 async def run(box):
                     return await episode(

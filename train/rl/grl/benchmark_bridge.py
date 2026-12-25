@@ -50,7 +50,7 @@ def bind(config, source_root, branchdir):
     from gander_benchmark.runtime.hooks import simulator_failure_reason
     options=settings(collection)
     if models:
-        from .maas_actors import bind_codex_models, install_actor_routes, relay_kwargs
+        from .openai_actors import bind_codex_models, install_actor_routes, relay_kwargs
         from gander_benchmark.runtime import technical_retry
         install_actor_routes(technical_retry, models)
         bind_codex_models(models)

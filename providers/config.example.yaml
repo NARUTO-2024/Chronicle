@@ -43,6 +43,9 @@ roles:
   spec_author: ["qwen"]
   sim_backbrain_author: ["deepseek"]
 
-  # WavAgentBench judges (both independent & stateless, using OpenAI gpt-6.2-sol):
+  # WavAgentBench classifiers & judges (independent & stateless):
+  # - Reply/behavior classification: qwen3.8-max
+  # - Single-turn, E2E turn, and E2E UX scoring: gpt-6.2-sol
+  classifier: ["qwen"]
   judge: ["openai"]
   ux_judge: ["openai"]

@@ -28,6 +28,7 @@ class Simulator:
         self.persona, self.notes, self.business = persona, notes, business
         self.client = QwenChat(directory, 'user_simulator')
         self.matcher = QwenChat(directory, 'framework_matcher')
+        self.ux_classifier = QwenChat(directory, 'ux_classifier')
         self.ux_client = QwenChat(directory, 'ux_judge')
         self.prompts = {p.stem: p.read_text() for p in (ROOT / 'prompts').glob('*.md')}
         save(self.directory / 'frozen/simulator_prompts.json', self.prompts)
@@ -67,6 +68,7 @@ class Simulator:
         await self.user_actions.close()
         await self.client.close()
         await self.matcher.close()
+        await self.ux_classifier.close()
         await self.ux_client.close()
 
     async def phase(self, phase, packet, prompt='', tools=None, validate=None, route='primary'):
@@ -325,7 +327,7 @@ class Simulator:
         }
         category = None
         try:
-            cls_ans = await self.ux_client.call(
+            cls_ans = await self.ux_classifier.call(
                 [
                     {'role': 'system', 'content': UX_CLASSIFY_PROMPT},
                     {'role': 'user', 'content': json.dumps(cls_payload, ensure_ascii=False)},

@@ -4,16 +4,16 @@
 Provides two reusable evaluation modules usable by ANY model and ANY harness:
   1. `OnlineExperienceEvaluator` (1-5 scale, 3 categories):
      - Triggered on every real public frontbrain reply before the User Simulator advances.
-     - Step 1: Classify reply into `ACKNOWLEDGEMENT`, `EXPLANATION`, or `RESOLUTION`
-       using ONLY user-visible public dialogue up to that reply.
+     - Step 1: Independent classifier (`qwen3.8-max`) classifies reply into `ACKNOWLEDGEMENT`,
+       `EXPLANATION`, or `RESOLUTION` using ONLY user-visible public dialogue up to that reply.
      - Step 2: Independent judge (`gpt-6.2-sol`) scores 1-5 on factual accuracy,
        completeness/clarity, and persona alignment.
   2. `TwoStageTurnEvaluator` (prefix-cache optimized multi-turn judging):
-     - Call 1: Classify the turn into one of the 14 canonical frontbrain behaviors
-       (plus `CHITCHAT`) or `UNRECOGNIZED`.
-     - Call 2: Load the corresponding English behavior prompt from
+     - Call 1: Classifier (`qwen3.8-max`) classifies the turn into one of the 14 canonical
+       frontbrain behaviors (plus `CHITCHAT`) or `UNRECOGNIZED`.
+     - Call 2: Judge (`gpt-6.2-sol`) loads the corresponding English behavior prompt from
        `harness/behavior_prompts/<BEHAVIOR>.txt` (falling back to `UNRECOGNIZED.txt`)
-       and score unified harness-agnostic dimensions (`output_mode`, `delegation_content`,
+       and scores unified harness-agnostic dimensions (`output_mode`, `delegation_content`,
        `reply_quality`, `persona_consistency`).
 """
 from __future__ import annotations
@@ -133,7 +133,7 @@ Output strict JSON only:
 
 
 class OnlineExperienceEvaluator:
-    """Real-time 1-5 Interaction Experience evaluator (3 categories: ACKNOWLEDGEMENT/EXPLANATION/RESOLUTION)."""
+    """Real-time 1-5 Interaction Experience evaluator (classify: qwen3.8-max, score: gpt-6.2-sol)."""
 
     def __init__(
         self,
@@ -141,10 +141,16 @@ class OnlineExperienceEvaluator:
         api_url: str,
         api_key: str,
         judge_model: str = "gpt-6.2-sol",
+        classify_model: str = "qwen3.8-max",
+        classify_api_url: str | None = None,
+        classify_api_key: str | None = None,
     ) -> None:
         self.api_url = api_url
         self.api_key = api_key
         self.judge_model = judge_model
+        self.classify_model = classify_model
+        self.classify_api_url = classify_api_url or os.environ.get("QWEN_BASE_URL") or os.environ.get("CHRONICLE_QWEN_BASE_URL") or api_url
+        self.classify_api_key = classify_api_key or os.environ.get("QWEN_API_KEY") or os.environ.get("CHRONICLE_QWEN_API_KEY") or api_key
 
     def score_reply(
         self,
@@ -164,9 +170,9 @@ class OnlineExperienceEvaluator:
                 {"role": "system", "content": UX_CLASSIFY_PROMPT},
                 {"role": "user", "content": json.dumps(payload, ensure_ascii=False)},
             ],
-            api_url=self.api_url,
-            api_key=self.api_key,
-            model=self.judge_model,
+            api_url=self.classify_api_url,
+            api_key=self.classify_api_key,
+            model=self.classify_model,
         )
         category = str(cls_raw.get("category") or "EXPLANATION").strip().upper()
         if category not in UX_CATEGORIES:
@@ -222,7 +228,7 @@ class OnlineExperienceEvaluator:
 
 
 class TwoStageTurnEvaluator:
-    """Prefix-cache-friendly two-stage turn evaluator (Call 1: classify behavior -> Call 2: load prompt & judge)."""
+    """Prefix-cache-friendly two-stage turn evaluator (Call 1: classify with qwen3.8-max -> Call 2: score with gpt-6.2-sol)."""
 
     def __init__(
         self,
@@ -231,11 +237,17 @@ class TwoStageTurnEvaluator:
         api_url: str,
         api_key: str,
         judge_model: str = "gpt-6.2-sol",
+        classify_model: str = "qwen3.8-max",
+        classify_api_url: str | None = None,
+        classify_api_key: str | None = None,
     ) -> None:
         self.profile = load_profile(harness_name)
         self.api_url = api_url
         self.api_key = api_key
         self.judge_model = judge_model
+        self.classify_model = classify_model
+        self.classify_api_url = classify_api_url or os.environ.get("QWEN_BASE_URL") or os.environ.get("CHRONICLE_QWEN_BASE_URL") or api_url
+        self.classify_api_key = classify_api_key or os.environ.get("QWEN_API_KEY") or os.environ.get("CHRONICLE_QWEN_API_KEY") or api_key
         # Shared growing context prefix per episode (reuses prompt cache across turns)
         self._cls_messages: list[dict[str, str]] = [
             {"role": "system", "content": BEHAVIOR_CLASSIFIER_PROMPT},
@@ -273,9 +285,9 @@ class TwoStageTurnEvaluator:
         self._cls_messages.append({"role": "user", "content": json.dumps(cls_turn_pkt, ensure_ascii=False)})
         cls_raw = call_judge_llm(
             self._cls_messages,
-            api_url=self.api_url,
-            api_key=self.api_key,
-            model=self.judge_model,
+            api_url=self.classify_api_url,
+            api_key=self.classify_api_key,
+            model=self.classify_model,
         )
         behavior_id = str(cls_raw.get("behavior_id") or "UNRECOGNIZED").strip().upper()
         if behavior_id not in CANONICAL_14_BEHAVIORS:
@@ -481,6 +493,9 @@ def main() -> None:
     ap.add_argument("--api-url", default=os.environ.get("OPENAI_BASE_URL", os.environ.get("JUDGE_API_URL", "https://api.openai.com/v1")))
     ap.add_argument("--api-key", default=os.environ.get("OPENAI_API_KEY", os.environ.get("JUDGE_API_KEY", "")))
     ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "gpt-6.2-sol"))
+    ap.add_argument("--classify-model", default=os.environ.get("CLASSIFY_MODEL", "qwen3.8-max"))
+    ap.add_argument("--classify-api-url", default=os.environ.get("QWEN_BASE_URL", os.environ.get("CHRONICLE_QWEN_BASE_URL", "")))
+    ap.add_argument("--classify-api-key", default=os.environ.get("QWEN_API_KEY", os.environ.get("CHRONICLE_QWEN_API_KEY", "")))
     args = ap.parse_args()
 
     ev = TwoStageTurnEvaluator(
@@ -488,6 +503,9 @@ def main() -> None:
         api_url=args.api_url,
         api_key=args.api_key,
         judge_model=args.judge_model,
+        classify_model=args.classify_model,
+        classify_api_url=args.classify_api_url or None,
+        classify_api_key=args.classify_api_key or None,
     )
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)

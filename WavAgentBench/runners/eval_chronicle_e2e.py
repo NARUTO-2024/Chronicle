@@ -224,8 +224,26 @@ def run_one_episode(
         )
         j_url = j_spec.resolve_base_url().rstrip("/") + "/chat/completions"
         ux_url = ux_spec.resolve_base_url().rstrip("/") + "/chat/completions"
-        ux_eval = OnlineExperienceEvaluator(api_url=ux_url, api_key=ux_spec.resolve_api_key(), judge_model=ux_spec.model)
-        turn_eval = TwoStageTurnEvaluator(profile.id, api_url=j_url, api_key=j_spec.resolve_api_key(), judge_model=j_spec.model)
+        cls_name = registry.list_role_pool("classifier")[0] if registry.list_role_pool("classifier") else us_name
+        cls_spec = registry.get_spec(cls_name)
+        cls_url = cls_spec.resolve_base_url().rstrip("/") + "/chat/completions"
+        ux_eval = OnlineExperienceEvaluator(
+            api_url=ux_url,
+            api_key=ux_spec.resolve_api_key(),
+            judge_model=ux_spec.model,
+            classify_model=cls_spec.model,
+            classify_api_url=cls_url,
+            classify_api_key=cls_spec.resolve_api_key(),
+        )
+        turn_eval = TwoStageTurnEvaluator(
+            profile.id,
+            api_url=j_url,
+            api_key=j_spec.resolve_api_key(),
+            judge_model=j_spec.model,
+            classify_model=cls_spec.model,
+            classify_api_url=cls_url,
+            classify_api_key=cls_spec.resolve_api_key(),
+        )
 
         fe_turns: list[dict[str, Any]] = [{"role": "system", "text": profile.combined_base_prompt, "meta": {"supervise": False}}]
         harness_tools = list(profile.harness_tools)

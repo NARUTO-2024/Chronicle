@@ -431,8 +431,12 @@ def summarize_e2e_episode(
     """Assemble the canonical 4-part E2E episode result record."""
     dim_sum: dict[str, int] = {}
     dim_cnt: dict[str, int] = {}
+    turn_scores: list[float] = []
     for tv in turn_verdicts:
-        for it in (tv.get("verdict") or {}).get("items") or []:
+        verdict = tv.get("verdict") or {}
+        if isinstance(verdict.get("accuracy"), (int, float)):
+            turn_scores.append(float(verdict["accuracy"]))
+        for it in verdict.get("items") or []:
             iid = it["id"]
             dim_sum[iid] = dim_sum.get(iid, 0) + int(it.get("score", 0))
             dim_cnt[iid] = dim_cnt.get(iid, 0) + 1
@@ -454,6 +458,7 @@ def summarize_e2e_episode(
         "interaction_experience": OnlineExperienceEvaluator.aggregate(ux_records),
         "turn_evaluation": {
             "num_scored_turns": len(turn_verdicts),
+            "turn_score": round(math.fsum(turn_scores) / len(turn_scores), 4) if turn_scores else None,
             "dimension_accuracy": {
                 k: round(dim_sum[k] / dim_cnt[k], 4) for k in dim_cnt if dim_cnt[k] > 0
             },

@@ -72,7 +72,7 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    totals = {"n": 0, "native_n": 0, "native_ok": 0, "output_mode": 0, "delegation_content": 0, "reply_quality": 0, "persona_consistency": 0}
+    totals = {"n": 0, "native_n": 0, "native_ok": 0, "output_mode": 0, "delegation_content": 0, "reply_quality": 0, "persona_consistency": 0, "accuracy": 0.0}
     with open(args.predictions, encoding="utf-8") as fin, out_path.open("w", encoding="utf-8") as fout:
         for line in fin:
             if not line.strip():
@@ -91,6 +91,7 @@ def main() -> None:
             if res.get("not_applicable"):
                 continue
             totals["n"] += 1
+            totals["accuracy"] += res["verdict"]["accuracy"]
             if "native_matched" in res:
                 totals["native_n"] += 1
                 totals["native_ok"] += int(res["native_matched"])
@@ -101,6 +102,7 @@ def main() -> None:
     nat = f"native={totals['native_ok']/totals['native_n']:.1%} " if totals["native_n"] else ""
     print(
         f"[tool | {args.harness}] n={totals['n']} {nat}"
+        f"score={totals['accuracy']/n:.1%} "
         f"output_mode={totals['output_mode']/n:.1%} "
         f"delegation_content={totals['delegation_content']/n:.1%} "
         f"reply_quality={totals['reply_quality']/n:.1%} "

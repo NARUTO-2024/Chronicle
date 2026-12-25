@@ -303,23 +303,23 @@ class Simulator:
         raise SimulatorFailure('User generation failed semantic verification')
 
     async def score(self, message, public):
-        packet = {'version': 'interaction-experience-v1', 'persona': self.persona,
+        """Score public assistant reply on the unified 1-5 Interaction Experience scale."""
+        from single.e2e.evaluate import UX_CATEGORIES, UX_CLASSIFY_PROMPT, UX_SCORE_PROMPT
+
+        packet = {'version': 'interaction-experience-v2-1to5', 'persona': self.persona,
                   'target_reply': message, 'public_messages': public, 'observations': []}
         category = None
         try:
-            root = VENDOR / 'prompts/e2e_v6'
-            files = {'ACKNOWLEDGEMENT': 'interaction_acknowledgement.md',
-                     'EXPLANATION': 'interaction_explanation.md', 'RESOLUTION': 'interaction_resolution.md'}
             def validate_category(result):
-                if result.get('category') not in files:
+                if result.get('category') not in UX_CATEGORIES:
                     raise ValueError('Unknown interaction category')
-            classified = await self.phase('CLASSIFY', packet, (root / 'interaction_classify.md').read_text(),
-                                           validate=validate_category)
+            classified = await self.phase('CLASSIFY', packet, UX_CLASSIFY_PROMPT, validate=validate_category)
             category = classified['category']
+            score_packet = {**packet, 'category': category}
             def validate_score(result):
-                if type(result.get('score')) is not int or result['score'] not in (0, 1, 2):
-                    raise ValueError('Interaction score must be integer 0,1,2')
-            result = await self.phase('SCORE', packet, (root / files[category]).read_text(), validate=validate_score)
+                if type(result.get('score')) is not int or result['score'] not in (1, 2, 3, 4, 5):
+                    raise ValueError('Interaction score must be integer 1..5')
+            result = await self.phase('SCORE', score_packet, UX_SCORE_PROMPT, validate=validate_score)
             row = {'status': 'ok', 'message_id': message['id'], 'category': category, **result}
         except Exception as exc:
             row = {'status': 'error', 'message_id': message['id'], 'category': category,
@@ -328,9 +328,11 @@ class Simulator:
         save(self.directory / 'interaction_experience.json', self.experience)
 
     def experience_summary(self):
-        good = [x for x in self.experience if x['status'] == 'ok']
-        result = {}
+        good = [x for x in self.experience if x['status'] == 'ok' and isinstance(x.get('score'), int) and 1 <= x['score'] <= 5]
+        result = {'scale': {'min': 1, 'max': 5}}
         for category in ('ACKNOWLEDGEMENT', 'EXPLANATION', 'RESOLUTION', 'ALL'):
             values = [x['score'] for x in good if category == 'ALL' or x['category'] == category]
             result[category] = {'count': len(values), 'mean': sum(values) / len(values) if values else None}
+        all_vals = [x['score'] for x in good]
+        result['overall_mean'] = sum(all_vals) / len(all_vals) if all_vals else None
         return {**result, 'errors': len(self.experience) - len(good)}

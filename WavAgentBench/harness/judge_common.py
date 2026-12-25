@@ -273,8 +273,8 @@ def validate_verdict(raw: str | Mapping[str, Any], evaluator_mode: str) -> dict[
             raise ValueError(f"{dim} score must be 0 or 1, got {sc!r}")
         ordered.append({"id": dim, "score": sc, "evidence": ev or "ok"})
 
+    item_map = {it["id"]: it for it in ordered}
     if not persona_detected:
-        item_map = {it["id"]: it for it in ordered}
         rq = item_map["reply_quality"]["score"]
         pc = item_map["persona_consistency"]
         if pc["score"] != rq:
@@ -282,11 +282,27 @@ def validate_verdict(raw: str | Mapping[str, Any], evaluator_mode: str) -> dict[
             pc["evidence"] = f"[aligned to reply_quality={rq}: no explicit user persona in dialogue] {pc['evidence']}"
 
     all_ok = all(it["score"] == 1 for it in ordered)
+    if evaluator_mode == "chat":
+        # Paper formula: S_Chat = M * (R + P) / 2
+        m = item_map["output_mode"]["score"]
+        r = item_map["reply_quality"]["score"]
+        p = item_map["persona_consistency"]["score"]
+        accuracy = float(m) * (r + p) / 2.0
+    elif evaluator_mode == "tool":
+        # Paper formula: S_Tool = M * (D + R + P) / 3
+        m = item_map["output_mode"]["score"]
+        d = item_map["delegation_content"]["score"]
+        r = item_map["reply_quality"]["score"]
+        p = item_map["persona_consistency"]["score"]
+        accuracy = float(m) * (d + r + p) / 3.0
+    else:
+        accuracy = sum(it["score"] for it in ordered) / len(ordered)
+
     return {
         "evaluator_mode": evaluator_mode,
         "verdict": "PASS" if all_ok else "FAIL",
         "score": 1 if all_ok else 0,
-        "accuracy": sum(it["score"] for it in ordered) / len(ordered),
+        "accuracy": accuracy,
         "persona_detected": persona_detected,
         "detected_persona": detected_persona,
         "items": ordered,

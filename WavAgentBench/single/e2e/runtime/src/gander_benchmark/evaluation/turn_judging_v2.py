@@ -1,4 +1,4 @@
-"""Strict two-dimensional verdicts for user- and backend-triggered turns."""
+"""Strict unified paper-aligned verdicts for user-, chitchat-, and backend-triggered E2E turns."""
 from __future__ import annotations
 
 import json
@@ -10,25 +10,16 @@ from gander_benchmark.evaluation.turn_judging import (
 
 BACKEND_LABELS = ("BACKEND_FAILURE", "PERMISSION_REQUEST", "CLARIFICATION", "PROGRESS_RETURN", "RESULT_RETURN")
 CLARIFICATION_SUBTYPES = ("INFO_PROVIDE", "BOUNDARY_CONFIRM")
+# Paper-aligned unified dimensions only: USER (4D), CHITCHAT (3D), BACKEND (2D)
 UNIFIED_DIMENSIONS = {
     "CHITCHAT": ("output_mode", "reply_quality", "persona_consistency"),
     "USER": ("output_mode", "delegation_content", "reply_quality", "persona_consistency"),
     "BACKEND": ("reply_quality", "persona_consistency"),
 }
-DIMENSIONS = {
-    "CHITCHAT": ("user_content", "persona_consistency", "no_backend_call"),
-    "USER": ("backend", "public_reply", "persona_consistency"),
-    "BACKEND": ("persona_consistency", "faithful_relay"),
-}
-PERSONA_FALLBACK_DIM = {
-    "CHITCHAT": "user_content",
-    "USER": "public_reply",
-    "BACKEND": "faithful_relay",
-}
 
 
 def validate_turn_result(value, input_kind, candidate=None):
-    if input_kind not in DIMENSIONS:
+    if input_kind not in UNIFIED_DIMENSIONS:
         raise ValueError("Unknown frontend input kind")
     if isinstance(value, str):
         value = json.loads(value, object_pairs_hook=_unique_object, parse_constant=_reject_constant)
@@ -54,13 +45,7 @@ def validate_turn_result(value, input_kind, candidate=None):
     elif category["subtype"] is not None:
         raise ValueError("Only CLARIFICATION has a subtype")
 
-    scores_obj = value.get("scores")
-    if isinstance(scores_obj, dict) and set(scores_obj.keys()) == set(UNIFIED_DIMENSIONS[input_kind]):
-        active_dims = UNIFIED_DIMENSIONS[input_kind]
-        is_unified = True
-    else:
-        active_dims = DIMENSIONS[input_kind]
-        is_unified = False
+    active_dims = UNIFIED_DIMENSIONS[input_kind]
     _object(value["scores"], active_dims, "Scores")
     result = {
         "status": "ok",
@@ -98,9 +83,7 @@ def validate_turn_result(value, input_kind, candidate=None):
                 )
         delegation_events = candidate.get("delegation_events") or []
         total_delegations = len(calls) + len(delegate_spans) + len(delegation_events)
-        mode_key = "output_mode" if is_unified else "no_backend_call"
-        reply_key = "reply_quality" if is_unified else "user_content"
-        result["scores"][mode_key] = {
+        result["scores"]["output_mode"] = {
             "score": int(total_delegations == 0),
             "evidence": (
                 f"{len(calls)} input-owned backend calls, {len(delegate_spans)} <delegate> spans, "
@@ -108,20 +91,28 @@ def validate_turn_result(value, input_kind, candidate=None):
             ),
         }
         if not candidate["public_replies"]:
-            for dimension in (reply_key, "persona_consistency"):
+            for dimension in ("reply_quality", "persona_consistency"):
                 result["scores"][dimension] = {"score": 0, "evidence": "No public reply to this input"}
     # Deterministic dialogue-derived persona fallback: when no explicit user persona was detected
-    # in user_utterance_history, persona_consistency MUST equal the turn's content accuracy score.
+    # in user_utterance_history, persona_consistency MUST equal reply_quality.
     if not persona_detected and "persona_consistency" in result["scores"]:
-        fb_dim = "reply_quality" if is_unified else PERSONA_FALLBACK_DIM[input_kind]
-        fb_score = result["scores"][fb_dim]["score"]
+        fb_score = result["scores"]["reply_quality"]["score"]
         p_entry = result["scores"]["persona_consistency"]
         if p_entry["score"] != fb_score:
             p_entry["score"] = fb_score
             p_entry["evidence"] = (
-                f"[aligned to {fb_dim}={fb_score}: no explicit user persona in dialogue] "
+                f"[aligned to reply_quality={fb_score}: no explicit user persona in dialogue] "
                 + p_entry["evidence"]
             )
-    points = sum(item["score"] for item in result["scores"].values())
-    result.update(accuracy=points / len(result["scores"]), all_correct=points == len(result["scores"]))
+    # Single unified paper-aligned turn score:
+    # - CHITCHAT (3D): S_Chat = M * (R + P) / 2
+    # - USER (4D) / BACKEND (2D): mean across unified binary dimensions
+    if input_kind == "CHITCHAT":
+        m = result["scores"]["output_mode"]["score"]
+        r = result["scores"]["reply_quality"]["score"]
+        p = result["scores"]["persona_consistency"]["score"]
+        turn_score = float(m) * (r + p) / 2.0
+    else:
+        turn_score = sum(item["score"] for item in result["scores"].values()) / len(result["scores"])
+    result["accuracy"] = turn_score
     return result

@@ -56,7 +56,7 @@ def main() -> None:
     out_path = Path(args.out)
     out_path.parent.mkdir(parents=True, exist_ok=True)
 
-    totals = {"n": 0, "output_mode": 0, "reply_quality": 0, "persona_consistency": 0, "pass": 0}
+    totals = {"n": 0, "output_mode": 0, "reply_quality": 0, "persona_consistency": 0, "pass": 0, "accuracy": 0.0}
     with open(args.predictions, encoding="utf-8") as fin, out_path.open("w", encoding="utf-8") as fout:
         for line in fin:
             if not line.strip():
@@ -74,12 +74,14 @@ def main() -> None:
             fout.write(json.dumps(res, ensure_ascii=False) + "\n")
             totals["n"] += 1
             totals["pass"] += res["verdict"]["score"]
+            totals["accuracy"] += res["verdict"]["accuracy"]
             for it in res["verdict"]["items"]:
                 totals[it["id"]] += it["score"]
 
     n = max(1, totals["n"])
     print(
         f"[chat | {args.harness}] n={totals['n']} "
+        f"score={totals['accuracy']/n:.1%} "
         f"output_mode={totals['output_mode']/n:.1%} "
         f"reply_quality={totals['reply_quality']/n:.1%} "
         f"persona_consistency={totals['persona_consistency']/n:.1%} "

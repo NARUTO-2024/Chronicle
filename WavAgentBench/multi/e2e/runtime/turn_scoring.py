@@ -58,7 +58,7 @@ def extract(attempt, persona=None):
     evidence = extract_turns(BENCH, target, target, verify_audio=False)
     evidence['sample_id'] = read(attempt / 'frozen/row.json')['sample_id']
     evidence.pop('main_interaction_delivery_ids', None)
-    evidence['protocol'] = 'multitaYOUR_API_KEY'
+    evidence['protocol'] = 'multitask_turn_eval_v2'
     bounds = {e['turn_id']: e for e in events if e['event_type'] == 'trusted_turn_bound'}
     boundaries = {p.stem: read(p) for p in (attempt / 'input_boundaries').glob('*.json')}
     failures = [e for e in events if e['event_type'] == 'frontend_model_failure']
@@ -156,8 +156,7 @@ def summarize(rows):
         valid = [r for r in selected if r['status'] == 'ok']
         result[kind] = {'total': len(selected), 'scored': len(valid),
             'errors': len(selected) - len(valid),
-            'checklist_mean': sum(r['accuracy'] for r in valid) / len(valid) if valid else None,
-            'all_correct_rate': sum(r['all_correct'] for r in valid) / len(valid) if valid else None}
+            'turn_score': sum(r['accuracy'] for r in valid) / len(valid) if valid else None}
     return result
 
 

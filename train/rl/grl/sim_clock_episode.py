@@ -533,17 +533,17 @@ class SimHarnessLedger:
 
 _APPROVAL_WORDS = re.compile(
     r"\b(yes|approve|approved|go ahead|proceed|confirm|confirmed|authorized|permission granted|allow|okay|ok|sure)\b|"
-    r"()",
+    r"(同意|批准|允许|可以执行|确认执行|授权|没问题|继续执行)",
     re.IGNORECASE,
 )
 _DENIAL_WORDS = re.compile(
     r"\b(no|deny|denied|do not|don't|refuse|reject|stop|not authorized|decline|cancel)\b|"
-    r"()",
+    r"(拒绝|不同意|不允许|不要执行|禁止|别执行|取消)",
     re.IGNORECASE,
 )
 _QUESTION_MARKERS = re.compile(
     r"\?|？|\b(clarify|confirm|which|what|specify|permission|approve|authorize|may i|should i|would you like)\b|"
-    r"()",
+    r"(请确认|请问|是否允许|授权|明确|哪一个|范围|权限)",
     re.IGNORECASE,
 )
 

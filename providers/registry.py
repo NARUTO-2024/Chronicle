@@ -228,11 +228,10 @@ class ProviderRegistry:
         reg.bind_role("user_simulator", hetero_pool)
         reg.bind_role("back_brain", hetero_pool)
         reg.bind_role("teacher_front_brain", hetero_pool)
-        # Turn-level judge defaults to OpenAI (gpt-6.2-sol); E2E UX judge defaults to Qwen (qwen3.8-max)
+        # Turn-level judge & independent E2E UX judge both default to OpenAI (gpt-6.2-sol)
         default_judge = ["openai"] if "openai" in configured else ([configured[0]] if configured else ["openai"])
-        default_ux_judge = ["qwen"] if "qwen" in configured else ([configured[0]] if configured else ["qwen"])
         reg.bind_role("judge", default_judge)
-        reg.bind_role("ux_judge", default_ux_judge)
+        reg.bind_role("ux_judge", default_judge)
         reg.bind_role("spec_author", [configured[0]] if configured else ["qwen"])
         reg.bind_role("sim_backbrain_author", ["deepseek"] if "deepseek" in configured else ([configured[0]] if configured else ["deepseek"]))
         return reg

@@ -28,6 +28,7 @@ class Simulator:
         self.persona, self.notes, self.business = persona, notes, business
         self.client = QwenChat(directory, 'user_simulator')
         self.matcher = QwenChat(directory, 'framework_matcher')
+        self.ux_client = QwenChat(directory, 'ux_judge')
         self.prompts = {p.stem: p.read_text() for p in (ROOT / 'prompts').glob('*.md')}
         save(self.directory / 'frozen/simulator_prompts.json', self.prompts)
         self.history = [{'role': 'system', 'content': self.prompts['simulator']},
@@ -66,6 +67,7 @@ class Simulator:
         await self.user_actions.close()
         await self.client.close()
         await self.matcher.close()
+        await self.ux_client.close()
 
     async def phase(self, phase, packet, prompt='', tools=None, validate=None, route='primary'):
         packet = copy.deepcopy(packet)
@@ -303,23 +305,55 @@ class Simulator:
         raise SimulatorFailure('User generation failed semantic verification')
 
     async def score(self, message, public):
-        """Score public assistant reply on the unified 1-5 Interaction Experience scale."""
+        """Independently score a public assistant reply on the 1-5 UX scale.
+
+        Uses a dedicated stateless `ux_judge` client (`self.ux_client`) with ONLY
+        the user-visible public dialogue up to `message` — never sharing or mutating
+        `self.history`, `self.original` (hidden user script), or simulator state.
+        """
         from single.e2e.evaluate import UX_CATEGORIES, UX_CLASSIFY_PROMPT, UX_SCORE_PROMPT
 
-        packet = {'version': 'interaction-experience-v2-1to5', 'persona': self.persona,
-                  'target_reply': message, 'public_messages': public, 'observations': []}
+        public_so_far = [
+            {'role': m.get('role', ''), 'content': m.get('text', m.get('content', ''))}
+            for m in public
+        ]
+        target_text = message.get('text', message.get('content', '')) if isinstance(message, dict) else str(message)
+        cls_payload = {
+            'version': 'interaction-experience-v2-1to5',
+            'public_dialogue_so_far': public_so_far,
+            'target_assistant_reply': target_text,
+        }
         category = None
         try:
-            def validate_category(result):
-                if result.get('category') not in UX_CATEGORIES:
-                    raise ValueError('Unknown interaction category')
-            classified = await self.phase('CLASSIFY', packet, UX_CLASSIFY_PROMPT, validate=validate_category)
-            category = classified['category']
-            score_packet = {**packet, 'category': category}
-            def validate_score(result):
-                if type(result.get('score')) is not int or result['score'] not in (1, 2, 3, 4, 5):
-                    raise ValueError('Interaction score must be integer 1..5')
-            result = await self.phase('SCORE', score_packet, UX_SCORE_PROMPT, validate=validate_score)
+            cls_ans = await self.ux_client.call(
+                [
+                    {'role': 'system', 'content': UX_CLASSIFY_PROMPT},
+                    {'role': 'user', 'content': json.dumps(cls_payload, ensure_ascii=False)},
+                ],
+                json_mode=True,
+            )
+            classified = parse_json(cls_ans.get('content') or '')
+            category = str(classified.get('category') or '').strip().upper()
+            if category not in UX_CATEGORIES:
+                raise ValueError(f'Unknown interaction category: {category!r}')
+
+            score_payload = {
+                'version': 'interaction-experience-v2-1to5',
+                'category': category,
+                'public_dialogue_so_far': public_so_far,
+                'target_assistant_reply': target_text,
+                'verified_observations': [],
+            }
+            sc_ans = await self.ux_client.call(
+                [
+                    {'role': 'system', 'content': UX_SCORE_PROMPT},
+                    {'role': 'user', 'content': json.dumps(score_payload, ensure_ascii=False)},
+                ],
+                json_mode=True,
+            )
+            result = parse_json(sc_ans.get('content') or '')
+            if type(result.get('score')) is not int or result['score'] not in (1, 2, 3, 4, 5):
+                raise ValueError('Interaction score must be integer 1..5')
             row = {'status': 'ok', 'message_id': message['id'], 'category': category, **result}
         except Exception as exc:
             row = {'status': 'error', 'message_id': message['id'], 'category': category,

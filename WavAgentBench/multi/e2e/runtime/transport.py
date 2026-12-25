@@ -47,7 +47,7 @@ def secondary_settings():
     return {k.arg: ast.literal_eval(k.value) for k in calls[0].keywords if k.arg in {'api_key', 'base_url'}}
 
 
-_TURN_JUDGE_ROLES = frozenset({'turn_judge'})
+_JUDGE_ROLES = frozenset({'turn_judge', 'ux_judge'})
 
 
 def _is_gpt6_model(model: str) -> bool:
@@ -58,11 +58,11 @@ def _is_gpt6_model(model: str) -> bool:
 def resolve_role_transport(role: str) -> dict:
     """Resolve model, base_url, and api_key independently per role.
 
-    - `turn_judge`: defaults to `gpt-6.2-sol` (OpenAI official API, `OPENAI_API_KEY`).
-    - `user_simulator`, `framework_matcher`, `native_tau_judge`, and other E2E actor/UX roles:
+    - `turn_judge` & `ux_judge`: default to `gpt-6.2-sol` (OpenAI official API, `OPENAI_API_KEY`).
+    - `user_simulator`, `framework_matcher`, `native_tau_judge`, and other E2E actor roles:
       default to `qwen3.8-max` (`QWEN_API_KEY` / `CHRONICLE_QWEN_API_KEY`).
     """
-    if role in _TURN_JUDGE_ROLES:
+    if role in _JUDGE_ROLES:
         model = (os.environ.get('JUDGE_MODEL') or os.environ.get('OPENAI_MODEL') or 'gpt-6.2-sol').strip() or 'gpt-6.2-sol'
         base_url = (os.environ.get('OPENAI_BASE_URL') or 'https://api.openai.com/v1').rstrip('/')
         api_key_envs = ('OPENAI_API_KEY', 'JUDGE_API_KEY')

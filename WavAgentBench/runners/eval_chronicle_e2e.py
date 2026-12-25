@@ -319,6 +319,7 @@ def run_one_episode(
                     relay_reply = str(gen_r.get("public_reply") or gen_r.get("raw_text") or "").strip()
                     fe_turns.append({"role": "assistant", "text": str(gen_r.get("raw_text") or relay_reply), "meta": {"supervise": False}})
                     if relay_reply:
+                        relay_hist_snap = list(public_dialogue)
                         public_dialogue.append({"role": "assistant", "content": relay_reply})
                         turn_index += 1
                         causal_turns.append(
@@ -332,9 +333,13 @@ def run_one_episode(
                                     "tool_calls": gen_r.get("tool_calls") or [],
                                     "raw_text": str(gen_r.get("raw_text") or ""),
                                 },
-                                "dialogue_history": list(public_dialogue[:-1]),
+                                "dialogue_history": relay_hist_snap,
                             }
                         )
+                        try:
+                            ux_records.append(ux_eval.score_reply(relay_hist_snap, relay_reply, turn_index=turn_index))
+                        except Exception:
+                            pass
 
         # Terminal native verification (both single_e2e and multi_e2e)
         if track == "single_e2e" and sandbox is not None:

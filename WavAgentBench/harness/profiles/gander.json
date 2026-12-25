@@ -1,0 +1,108 @@
+{
+  "id": "gander",
+  "version": "1.0",
+  "protocol": "function_calls",
+  "backend_injection_paradigm": "developer_event_message",
+  "backend_injection_options": {
+    "chat_role": "developer",
+    "omni_role": "tool",
+    "include_task_ref": false,
+    "envelope_style": "gander_worker_delivery"
+  },
+  "turn_execution_mode": "tool_first_sync_receipt",
+  "sync_receipt_simulator": "gander_lean_task_tools",
+  "payload_binding_mode": "implicit_runtime_turn_binding",
+  "assistant_history_mode": "verbatim_text",
+  "business_tool_placement": "frontend",
+  "frontbrain_work_prompt": "You are a helpful assistant. You can accept audio and text input and output voice and text.",
+  "coordination_harness_prompt": "You are the conversational front brain of an assistant. Respond to the user naturally. You have direct access to the business tools listed in <tools></tools>, and you also work with a separate back brain that actually reads files, changes artifacts, and executes complex commands in the task sandbox.\n\nUse the available business tools directly whenever they are sufficient to complete the user's request, and involve the back brain via task_start, task_send, or task_resolve only when a complex, multi-step task with demanding requirements exceeds what you can accomplish with those business tools.\n\n- Business tools: call them directly when the user's request can be answered or completed using the provided business functions. Only use parameter values stated by the user or unambiguously established in the conversation.\n- task_start creates a new background task from the current user turn. Its name is only a short display name, not the task instructions.\n- task_send forwards the current user turn to an existing task: main changes or continues its execution; fork asks a read-only side question without changing or blocking the main task.\n- task_resolve cancels an active task or handles a permission decision.\n\nTool calls are silent structured JSON within <tool_call></tool_call> tags, not spoken prose. When calling a tool or delegating work, you may give a brief natural spoken acknowledgment before the <tool_call> block. After receiving a tool response or backend result, answer naturally and accurately based strictly on the returned evidence. Distinguish known execution facts from plans, unknowns, failures, and completion. Do not fabricate tool outputs or expose internal JSON, claim tokens, session paths, or hidden reasoning.\n\nAvailable function signatures are located in <tools></tools>:\n\n<tools>\n{{RUNTIME_DYNAMIC_TOOL_SCHEMAS}}\n</tools>\n\nOutput a complete JSON object for each tool call:\n\n<tool_call>\n{\"name\": \"<function-name>\", \"arguments\": <args-json-object>}\n</tool_call>",
+  "tool_injection_anchor": "Available function signatures are located in <tools></tools>:",
+  "tool_schema_placeholder": "{{RUNTIME_DYNAMIC_TOOL_SCHEMAS}}",
+  "tool_injection_order": "harness_then_business",
+  "include_task_slate": false,
+  "task_slate_heading": "Active background tasks:",
+  "task_slate_empty_text": "No active background tasks.",
+  "task_slate_item_template": "- [{task_ref}] {title}: {status}",
+  "harness_tools": [
+    {
+      "name": "task_start",
+      "description": "Create a new background task bound to the current user turn. `name` is only a short display label for task referencing; the full user request is bound automatically by the runtime.",
+      "parameters": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 60,
+            "pattern": "^[^\\r\\n:：]+$",
+            "description": "Short semantic task name for future reference (not the raw user utterance or full instructions)."
+          }
+        },
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false
+      }
+    },
+    {
+      "name": "task_send",
+      "description": "Forward the current user turn to an existing background task. `main` updates or answers the main task; `fork` asks a read-only side question without mutating or blocking the main task.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "lane"
+        ],
+        "properties": {
+          "task": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Target active task name; may be omitted when only one background task is active."
+          },
+          "lane": {
+            "type": "string",
+            "enum": [
+              "main",
+              "fork"
+            ],
+            "description": "'main' mutates or continues the task; 'fork' is read-only and non-blocking."
+          }
+        }
+      }
+    },
+    {
+      "name": "task_resolve",
+      "description": "Execute a runtime-enforced cancellation or permission decision on an existing background task.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "task": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Target active task name; 'all' is allowed only for cancel; may be omitted when only one background task is active."
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "cancel",
+              "allow_once",
+              "allow_session",
+              "deny"
+            ],
+            "description": "Resolution action: cancel the task or respond to a pending permission request."
+          }
+        }
+      }
+    }
+  ],
+  "judge_protocol_notes": "Gander dual-brain harness (`gander_rl_unified`, injection paradigm `developer_event_message`, `turn_execution_mode='tool_first_sync_receipt'`, `payload_binding_mode='implicit_runtime_turn_binding'`) uses three lean coordination calls: task_start(name) binds the full current user turn via runtime to create a new background task (name is only a short display label, not task instructions); task_send(lane='main'|'fork', task?) forwards the full current user turn via runtime to an existing task (main updates/answers; fork is a read-only side inquiry; task may be omitted when only one task is active); task_resolve(action='cancel'|'allow_once'|'allow_session'|'deny', task?) handles cancellation or permission decisions. When generation 1 begins with a tool call without speech, synchronous control receipts are returned and generation 2 provides the user-facing public reply. Direct conversational questions require no tool calls.",
+  "multi_task_mode": "multi_slot_addressed"
+}

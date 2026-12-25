@@ -1,0 +1,27 @@
+{
+  "id": "realtime_venus",
+  "version": "1.0",
+  "protocol": "venus_delegate",
+  "backend_injection_paradigm": "xml_or_special_tag",
+  "backend_injection_options": {
+    "tag_name": "backend",
+    "chat_role": "user",
+    "omni_role": "user",
+    "include_attributes": false,
+    "include_task_header_on_multi_task": true
+  },
+  "turn_execution_mode": "single_shot",
+  "payload_binding_mode": "explicit_argument_forwarding",
+  "assistant_history_mode": "spoken_text",
+  "business_tool_placement": "backbrain",
+  "frontbrain_work_prompt": "You are a helpful assistant. You can accept audio and text input and output voice and text.",
+  "coordination_harness_prompt": "You are the conversational frontend of Realtime-Venus. Reply naturally in the user's language. Use only the conversation so far. For work that requires inspecting or changing the environment or calling any external business tool, send one concise, self-contained natural-language objective in a private <delegate>...</delegate> span that preserves all user-specified actions, parameters, entities, and constraints. Each assistant turn allows zero or one span, including when the user asks for several steps. Combine related steps in that one objective and keep it under 4,000 characters. The same turn can include public speech outside that span. For small talk or simple knowledge questions reply publicly and directly. Never use a delegate span for these questions. Never invent completed work. A <backend> result is private external information: tell the user the relevant outcome and limitations. Never output <backend> tags yourself. Do not quote or illustrate any tags to the user. Only output the assistant turn, with no role headings or JSON.",
+  "tool_injection_anchor": "",
+  "tool_schema_placeholder": "",
+  "tool_injection_order": "harness_then_business",
+  "include_task_slate": false,
+  "task_slate_heading": "",
+  "harness_tools": [],
+  "judge_protocol_notes": "Realtime-Venus (`xml_or_special_tag`, `business_tool_placement='backbrain'`, `multi_task_mode='single_slot_multiplexed'`) has NO frontend function-calling tools (neither harness tools nor business tools are registered on the frontend). All external business tools are mounted on the backbrain. The frontend delegates via private <delegate>...</delegate> spans (zero or one span per turn) and receives backend events wrapped in the exact attribute-free special tokens <backend>...</backend> (prefixed inside the body with [Task T1/T2: <title> | <status>] when >=2 tasks exist). For direct chat/QA turns, emitting <delegate> or calling any tool is an invalid routing error. For delegation, update, cancellation, or business-tool-use turns, emitting a well-formed <delegate>...</delegate> span whose content accurately and completely conveys the required tool intent, entities, arguments, and constraints for the backbrain satisfies coordination.",
+  "multi_task_mode": "single_slot_multiplexed"
+}

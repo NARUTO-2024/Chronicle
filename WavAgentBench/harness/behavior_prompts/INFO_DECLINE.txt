@@ -1,0 +1,6 @@
+Behavior: Information Refusal (User Response to Backend Request — Single Task, Backbrain -> Frontbrain -> User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The backbrain previously requested information or access, and the user explicitly declined or refused to provide it.
+- `output_mode`: The frontbrain MUST relay the user's refusal and any stated constraints/fallback instructions to the backbrain using the active `plugged_harness` delegation mechanism.
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST clearly convey that the requested information was declined and MUST NOT fabricate or substitute values the user refused to give.
+- `reply_quality`: The public reply MUST respect and acknowledge the user's refusal clearly without pressuring them or pretending the refused info was supplied.

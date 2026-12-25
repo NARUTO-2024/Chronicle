@@ -1,0 +1,90 @@
+#!/usr/bin/env python3
+"""Unified Harness-Agnostic Evaluator for WavAgentBench / multi / single_turn (4D user_delegation)."""
+from __future__ import annotations
+
+import argparse
+import json
+import os
+import sys
+from pathlib import Path
+from typing import Any, Mapping
+
+BENCH_ROOT = Path(__file__).resolve().parents[2]
+if str(BENCH_ROOT) not in sys.path:
+    sys.path.insert(0, str(BENCH_ROOT))
+
+from harness import build_judge_request, call_judge_llm, load_profile, validate_verdict
+
+
+def evaluate_prediction(
+    sample_dir: str | Path,
+    harness_name: str,
+    frontend_response: Mapping[str, Any],
+    *,
+    api_url: str,
+    api_key: str,
+    judge_model: str = "qwen3.8-max",
+) -> dict[str, Any]:
+    profile = load_profile(harness_name)
+    messages, packet = build_judge_request(
+        sample_dir,
+        profile,
+        frontend_response,
+        evaluator_mode="user_delegation",
+    )
+    raw = call_judge_llm(messages, api_url=api_url, api_key=api_key, model=judge_model)
+    verdict = validate_verdict(raw, "user_delegation")
+    return {
+        "sample_id": packet["sample_id"],
+        "harness_id": profile.id,
+        "verdict": verdict,
+    }
+
+
+def main() -> None:
+    ap = argparse.ArgumentParser(description="Evaluate predictions JSONL on WavAgentBench / multi / single_turn")
+    ap.add_argument("--predictions", required=True)
+    ap.add_argument("--harness", required=True)
+    ap.add_argument("--out", required=True)
+    ap.add_argument("--api-url", default=os.environ.get("JUDGE_API_URL", "https://api.example.com/v1"))
+    ap.add_argument("--api-key", default=os.environ.get("JUDGE_API_KEY", ""))
+    ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "qwen3.8-max"))
+    args = ap.parse_args()
+
+    samples_dir = Path(__file__).resolve().parent / "samples"
+    out_path = Path(args.out)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+
+    totals = {"n": 0, "output_mode": 0, "delegation_content": 0, "reply_quality": 0, "persona_consistency": 0, "pass": 0}
+    with open(args.predictions, encoding="utf-8") as fin, out_path.open("w", encoding="utf-8") as fout:
+        for line in fin:
+            if not line.strip():
+                continue
+            row = json.loads(line)
+            res = evaluate_prediction(
+                samples_dir / row["sample_id"],
+                args.harness,
+                row["frontend_response"],
+                api_url=args.api_url,
+                api_key=args.api_key,
+                judge_model=args.judge_model,
+            )
+            fout.write(json.dumps(res, ensure_ascii=False) + "\n")
+            totals["n"] += 1
+            totals["pass"] += res["verdict"]["score"]
+            for it in res["verdict"]["items"]:
+                totals[it["id"]] += it["score"]
+
+    n = max(1, totals["n"])
+    print(
+        f"[multi/single_turn | {args.harness}] n={totals['n']} "
+        f"output_mode={totals['output_mode']/n:.1%} "
+        f"delegation_content={totals['delegation_content']/n:.1%} "
+        f"reply_quality={totals['reply_quality']/n:.1%} "
+        f"persona_consistency={totals['persona_consistency']/n:.1%} "
+        f"pass={totals['pass']/n:.1%}"
+    )
+
+
+if __name__ == "__main__":
+    main()

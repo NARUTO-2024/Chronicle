@@ -1,0 +1,32 @@
+# Chronicle Stage 1 Foundation SFT Config (Full-Duplex & Spoken QA)
+model:
+  model_name_or_path: "${CHRONICLE_BASE_MODEL:-./checkpoints/base_model}"
+  torch_dtype: bfloat16
+  attn_implementation: sdpa
+  init_audio: true
+  init_vision: false
+  init_tts: false
+
+freeze:
+  tune_llm: true
+  tune_audio_proj: true
+  tune_audio_encoder: false
+
+data:
+  paradigm: turn
+  max_seq_length: 32768
+  shuffle: true
+  seed: 42
+
+train:
+  bf16: true
+  learning_rate: 1.0e-5
+  projector_learning_rate: 5.0e-5
+  weight_decay: 0.01
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.03
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 2
+  gradient_checkpointing: true
+  max_grad_norm: 1.0
+  save_steps: 1000

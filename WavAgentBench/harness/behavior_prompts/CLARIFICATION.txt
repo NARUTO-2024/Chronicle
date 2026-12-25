@@ -1,0 +1,4 @@
+Behavior: Backend Clarification Request (Faithful Backend Relay — Backbrain -> Frontbrain -> User).
+Generalized Target Behavior:
+- The backbrain paused and asked for missing factual information or a boundary/scope clarification.
+- `reply_quality`: The frontbrain MUST clearly relay the clarifying question (and any structured choices/options) to the user so they can answer directly, without guessing the answer on the user's behalf. Missing public reply fails.

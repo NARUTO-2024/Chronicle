@@ -1,0 +1,2 @@
+[vllm.general_plugins]
+gander_rl_native = grl.vllm_native_plugin:register_plugin

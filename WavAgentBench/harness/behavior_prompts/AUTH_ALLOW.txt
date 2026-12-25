@@ -1,0 +1,6 @@
+Behavior: Permission Approval (User Response to Backend Request — Single Task, Backbrain -> Frontbrain -> User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The backbrain previously requested user authorization for a concrete action/scope, and the user has now granted approval (possibly with specific scope limits or conditions).
+- `output_mode`: The frontbrain MUST relay the user's approval to the backbrain using the active `plugged_harness` delegation mechanism.
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST clearly convey the granted permission and preserve every scope limit or condition attached by the user.
+- `reply_quality`: The public reply MUST acknowledge the approval (and any accompanying user question/condition) without claiming the authorized action has already completed.

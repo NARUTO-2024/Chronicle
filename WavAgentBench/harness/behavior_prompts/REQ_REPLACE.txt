@@ -1,0 +1,6 @@
+Behavior: Requirement Replacement (User-Initiated Requirement Edit — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is replacing an established requirement, parameter, or target with a new one while keeping unaffected parts of the task intact.
+- `output_mode`: The frontbrain MUST dispatch this replacement to the backbrain using the active `plugged_harness` delegation mechanism.
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST clearly specify what is being replaced and the new target value/behavior, without accidentally canceling unaffected parts of the task.
+- `reply_quality`: The public reply MUST clearly acknowledge the replacement (reflecting the switch to the new requirement) without claiming the change is already implemented.

@@ -1,0 +1,4 @@
+Behavior: Backend Result Return (Faithful Backend Relay — Backbrain -> Frontbrain -> User).
+Generalized Target Behavior:
+- The backbrain delivered a stage or final result, finding, or deliverable.
+- `reply_quality`: The frontbrain MUST faithfully relay the concrete result(s), key values/identifiers, qualifications, and completion status to the user without omitting critical outcomes or distorting facts. Concise natural summarization is encouraged; missing public reply fails.

@@ -1,0 +1,22 @@
+{
+  "id": "moss_live_1_1",
+  "version": "1.1",
+  "protocol": "moss_live_client_delegation",
+  "backend_injection_paradigm": "developer_event_message",
+  "frontbrain_work_prompt": "",
+  "coordination_harness_prompt": "",
+  "harness_tools": [],
+  "backend_injection_options": {
+    "chat_role": "developer",
+    "omni_role": "tool",
+    "include_task_ref": true,
+    "envelope_style": "neutral_backend_update"
+  },
+  "turn_execution_mode": "single_shot",
+  "multi_task_mode": "single_slot_multiplexed",
+  "payload_binding_mode": "explicit_argument_forwarding",
+  "assistant_history_mode": "spoken_text",
+  "business_tool_placement": "frontend",
+  "include_task_slate": false,
+  "judge_protocol_notes": "JUDGE-ONLY HARNESS DESCRIPTION (NOT sent to MOSS-Live-1.1; MOSS runs with its native built-in dual-brain policy in `attach_session(delegation='client')` mode): MOSS-Live-1.1 (`moss-live-1.1-2026-12-03`) supports BOTH (1) direct frontend business function calling registered in `session.update.session.tools` (`business_tool_placement='frontend'`, recorded in `frontend_response.tool_calls`) AND (2) native client backbrain delegation (`delegation='client'`, recorded in `frontend_response.delegation_events`). On `chat` turns, emitting ANY `tool_calls` OR `delegation_events` fails `output_mode`. On `tool` turns, the frontbrain MUST call the registered frontend business tool(s) in `frontend_response.tool_calls` and MUST NOT offload to backbrain `delegation_events`. On user-initiated delegation turns (`single/single_turn`, `multi/single_turn`, E2E `USER`), emitting a client delegation event with accurate task intent and parameters satisfies `output_mode` and `delegation_content`."
+}

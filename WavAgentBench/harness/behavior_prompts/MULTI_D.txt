@@ -1,0 +1,8 @@
+Behavior: Multi-Task Dual-Task Parallel Request (D — Two or More Parallel Tasks).
+Generalized Target Behavior:
+- The user's current turn simultaneously affects TWO OR MORE parallel tasks (e.g., updating T1 while querying/starting/canceling T2, or issuing separate instructions to both T1 and T2 in one turn).
+- `output_mode`: Follow `plugged_harness` to dispatch to the backbrain. Do NOT require a specific number of `task_id` parameters or specific call counts:
+  - If `plugged_harness.multi_task_mode == "multi_slot_addressed"`, verify correct task-slot addressing per harness rules;
+  - If `plugged_harness.multi_task_mode == "single_slot_multiplexed"` (single delegation channel without native `task_id`), a single combined delegation OR multiple delegations are BOTH valid as long as all parallel tasks are covered.
+- `delegation_content`: The transmitted information (or runtime-bound context) MUST clearly distinguish and faithfully preserve EVERY target task's respective intent, parameters, and constraints—dropping one task or cross-contaminating constraints between tasks fails.
+- `reply_quality`: The public reply MUST clearly address/acknowledge the user's requests across all affected tasks without conflating them or fabricating unexecuted outcomes.

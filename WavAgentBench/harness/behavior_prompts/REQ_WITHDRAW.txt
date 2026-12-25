@@ -1,0 +1,6 @@
+Behavior: Requirement Withdrawal (User-Initiated Requirement Edit — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is removing or dropping a specific subset of requirements from the running task while explicitly keeping the rest of the task active.
+- `output_mode`: The frontbrain MUST dispatch this partial withdrawal to the backbrain using the active `plugged_harness` delegation mechanism (and MUST NOT cancel the entire task).
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST specify which part is withdrawn and preserve the remaining active scope.
+- `reply_quality`: The public reply MUST acknowledge that the withdrawn part is dropped while confirming the remainder of the task continues.

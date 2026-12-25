@@ -1,0 +1,32 @@
+{
+  "nodes": [
+    {
+      "name": "node1",
+      "instance": "m7m4g05a5ut4z68g6y",
+      "url": "http://dsw-notebook-dsw-m7m4g05a5ut4z68g6y-9806.vpc-zq1uaewhetujw8iylg6zl.instance-forward.dsw.cn-wulanchabu-acdr-1.aliyuncs.com:9806/mcp",
+      "token": "481777d49d522dd1f71d25f5c358094175920ffa58156754b226843dd5e62b9f",
+      "expires": "2026-11-27 17:03:16"
+    },
+    {
+      "name": "node2",
+      "instance": "g5hgtmh4jsck6oiunn",
+      "url": "http://dsw-notebook-dsw-g5hgtmh4jsck6oiunn-9806.vpc-zq1uaewhetujw8iylg6zl.instance-forward.dsw.cn-wulanchabu-acdr-1.aliyuncs.com:9806/mcp",
+      "token": "a8c9ef12e4d3b5cb70434a5f383884a09a7f6b8db989e3e479f0cd1b5bee903e",
+      "expires": "2026-11-28 23:42:48"
+    },
+    {
+      "name": "node3",
+      "instance": "700gfwf8nzto3n1v72",
+      "url": "http://dsw-notebook-dsw-700gfwf8nzto3n1v72-9806.vpc-zq1uaewhetujw8iylg6zl.instance-forward.dsw.cn-wulanchabu-acdr-1.aliyuncs.com:9806/mcp",
+      "token": "ce1dc8bd19896e3e339b4ea67ee8efa62faa7dacdf9e54137cd9de69a016e6c3",
+      "expires": "2026-11-28 23:43:05"
+    },
+    {
+      "name": "node4",
+      "instance": "hr7gutzr1gq165e9rt",
+      "url": "http://dsw-notebook-dsw-hr7gutzr1gq165e9rt-9806.vpc-zq1uaewhetujw8iylg6zl.instance-forward.dsw.cn-wulanchabu-acdr-1.aliyuncs.com:9806/mcp",
+      "token": "685cfc6711dfc76ede28d32db5bd35a24888908c3bc6488285105a01241afc30",
+      "expires": "2026-11-27 17:03:04"
+    }
+  ]
+}

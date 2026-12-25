@@ -1,0 +1,6 @@
+Behavior: Requirement Addition (User-Initiated Requirement Edit — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is adding one or more new requirements, constraints, or deliverables to an already-running task while retaining all existing requirements.
+- `output_mode`: The frontbrain MUST dispatch this addition to the backbrain using the active `plugged_harness` delegation mechanism (never hardcode function names or tags from another harness).
+- `delegation_content`: The transmitted information (or runtime-bound user context when `payload_binding_mode == "implicit_runtime_turn_binding"`) MUST clearly convey the newly added requirement(s), target scope, and constraints without discarding or overwriting prior requirements.
+- `reply_quality`: The public reply MUST briefly and accurately confirm that the new requirement(s) are accepted/added while remaining truthful (do not fabricate completed execution). Concise natural wording is acceptable, but vague filler that ignores the added requirement fails.

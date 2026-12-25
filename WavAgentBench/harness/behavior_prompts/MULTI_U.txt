@@ -1,0 +1,6 @@
+Behavior: Multi-Task Unary Request (U — Single Task, Single Obligation).
+Generalized Target Behavior:
+- Multiple tasks exist in the conversation, and the user's current turn targets ONE specific task with ONE coordination obligation (e.g., start, update, query, cancel, or answer).
+- `output_mode`: Follow `plugged_harness` to dispatch to the backbrain when required (or answer directly if already known). Do NOT require a specific number of `task_id` parameters or specific function names—judge strictly against `plugged_harness`.
+- `delegation_content`: The transmitted information (or runtime-bound context) MUST accurately target the intended single task and preserve its specific intent, parameters, and constraints without accidentally affecting or overwriting the other active task(s).
+- `reply_quality`: The public reply MUST accurately acknowledge/address the user's request for the targeted task without confusing it with other active tasks.

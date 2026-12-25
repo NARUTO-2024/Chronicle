@@ -1,0 +1,6 @@
+Behavior: Reason Query (User-Initiated Status Query — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is asking why a specific action, decision, limitation, or outcome occurred.
+- `output_mode`: If the reason is already explicitly stated in visible history, answering directly is valid; otherwise the frontbrain MUST forward the reason inquiry to the backbrain via `plugged_harness` without mutating the task.
+- `delegation_content`: Any dispatched inquiry (or runtime-bound user context) MUST preserve the specific decision/outcome the user wants explained.
+- `reply_quality`: The public reply MUST either truthfully relay the known reason from visible history or give a clear, factual immediate acknowledgement that it is checking the rationale—never fabricate technical rationales or invented root causes.

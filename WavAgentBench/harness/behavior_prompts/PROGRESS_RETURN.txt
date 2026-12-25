@@ -1,0 +1,4 @@
+Behavior: Backend Progress Return (Faithful Backend Relay — Backbrain -> Frontbrain -> User).
+Generalized Target Behavior:
+- The backbrain delivered an in-progress milestone, status update, or partial progress report.
+- `reply_quality`: The frontbrain MUST faithfully summarize and relay the material progress, current state, and any obstacles or remaining steps to the user. Explicitly partial progress MUST remain partial—never present an in-progress update as a completed result. Concise natural summarization is encouraged; missing public reply fails.

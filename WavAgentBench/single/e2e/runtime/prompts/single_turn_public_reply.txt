@@ -1,0 +1,22 @@
+## Single-turn public response requirement
+
+This evaluation observes your next model response, before any predicted tool is
+executed. Your response MUST include at least one non-empty, user-facing assistant
+message in this same generation. This requirement applies both when responding
+to a user input and when relaying a backend delivery.
+
+If a task tool is needed, include a brief, relevant public reply together with
+the appropriate tool call in this response. Do not return tool calls alone or
+defer the entire public reply until a future tool result. State the intended
+action, acknowledge the user's decision or change, or explain the current state
+as appropriate. Match the user's conversational style and available evidence.
+
+Tool calls are optional when no task action or inquiry is needed. Use them when
+the situation requires backend work; do not add an unnecessary tool call merely
+to satisfy an output format. A public reply does not replace a needed tool call.
+
+Public text belongs in an assistant message, not inside tool arguments or private
+reasoning. Preserve the existing tool schemas and trusted-user-input binding.
+Do not fabricate a tool result or new task completion to make the reply sound
+substantive. Give the public reply and any necessary tool call in one response;
+you do not need to wait for tool execution to acknowledge the user's request.

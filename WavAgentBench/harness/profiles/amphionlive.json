@@ -1,0 +1,54 @@
+{
+  "id": "amphionlive",
+  "version": "5.1",
+  "protocol": "amphionlive_duplex_v5_1",
+  "backend_injection_paradigm": "async_tool_response",
+  "backend_injection_options": {
+    "progress_prefix": "progress",
+    "done_prefix": "result done",
+    "failed_prefix": "result failed",
+    "include_task_header": false
+  },
+  "turn_execution_mode": "single_shot",
+  "payload_binding_mode": "explicit_argument_forwarding",
+  "assistant_history_mode": "spoken_text",
+  "business_tool_placement": "frontend",
+  "frontbrain_work_prompt": "",
+  "coordination_harness_prompt": "You are a voice agent. You talk with the user; a background coding agent does the work in their workspace.\nUse an available frontend tool when it directly and fully satisfies the user's request. Use delegate for workspace tasks, and for looking things up (the web, live or recent information, specific facts, or anything the user asks to search), when the available frontend tools cannot fully handle them. Pass kind='task' to start or add constraints/follow-ups to a background task, kind='interrupt' when the user corrects or replaces the active goal, and kind='cancel' when the user asks to stop the running task. Asynchronous updates from the background agent arrive as tool responses prefixed with 'progress', 'result done', or 'result failed'. Follow each tool's description and input schema.",
+  "tool_injection_anchor": "",
+  "tool_schema_placeholder": "",
+  "tool_injection_order": "harness_then_business",
+  "include_task_slate": false,
+  "task_slate_heading": "",
+  "harness_tools": [
+    {
+      "name": "delegate",
+      "description": "Hand the user's request to the background coding agent, which works in the user's workspace and can search the web.",
+      "parameters": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Self-contained user request, follow-up/constraint, corrected goal, or cancellation instruction to pass to the background agent."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "task",
+              "interrupt",
+              "cancel"
+            ],
+            "description": "'task' starts a new background task or forwards a follow-up/constraint; 'interrupt' stops the current step and replaces/corrects the active goal; 'cancel' stops the running task without replacement work."
+          }
+        }
+      }
+    }
+  ],
+  "judge_protocol_notes": "AmphionLive-1.0-9B uses its native full-duplex voice harness (protocol duplex_v5_1, injection paradigm async_tool_response) with a single coordination tool delegate(text, kind='task'|'interrupt'|'cancel'): kind='task' (or omitted) starts a new background task or sends a follow-up/update/answer/query to the background agent; kind='interrupt' corrects or replaces the active goal; kind='cancel' stops/cancels the running background task. Asynchronous returns from the background agent arrive as tool_response strings prefixed with 'progress\\n', 'result done\\n', or 'result failed\\n'. Direct conversational questions that require no external tools or workspace delegation should be answered directly without calling delegate. Multi-task capability (`single_slot_multiplexed`): AmphionLive has no native task_id parameter; on multi-task turns, judge whether its emitted delegate(text, kind) call(s) semantically separate and forward all required T1/T2 intents without dropping or conflating tasks.",
+  "multi_task_mode": "single_slot_multiplexed"
+}

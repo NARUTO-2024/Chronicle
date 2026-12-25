@@ -1,0 +1,5 @@
+{
+  "banking_retrieval_variant": "bm25_grep",
+  "banking_status": "user_approved",
+  "approved_at": 1795089377.530902
+}

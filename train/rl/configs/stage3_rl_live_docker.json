@@ -1,0 +1,59 @@
+{
+  "model": {
+    "model_name_or_path": "${CHRONICLE_SFT_CKPT:-./checkpoints/stage2_sft}",
+    "attn_implementation": "sdpa",
+    "torch_dtype": "bfloat16",
+    "init_audio": true,
+    "init_tts": false,
+    "init_vision": false
+  },
+  "freeze": {
+    "tune_llm": true,
+    "tune_audio_proj": true,
+    "tune_audio_encoder": false
+  },
+  "data": {
+    "paradigm": "turn",
+    "max_seq_length": 40960,
+    "seed": 42
+  },
+  "user_simulator": {
+    "type": "agentic_v1",
+    "enable_observe_environment": true,
+    "enable_shared_notes": true
+  },
+  "sandbox_backend": {
+    "type": "local_docker"
+  },
+  "objective": {
+    "mode": "predicate_sibling_five_channel_v1",
+    "G_min": 3,
+    "clip_epsilon": 0.2,
+    "dual_clip_c": 3.0,
+    "reference_kl_beta": 0.0,
+    "weights": {
+      "terminal": 0.5,
+      "sibling": 0.5,
+      "node": 0.25,
+      "independent": 0.25,
+      "bc": 0.025
+    }
+  },
+  "sampling": {
+    "temperature": 0.7,
+    "top_p": 0.9,
+    "top_k": 0,
+    "repetition_penalty": 1.0
+  },
+  "train": {
+    "bf16": true,
+    "learning_rate": 1e-06,
+    "projector_learning_rate": 5e-06,
+    "lr_scheduler_type": "constant",
+    "weight_decay": 0.01,
+    "max_grad_norm": 1.0,
+    "gradient_checkpointing": true,
+    "save_steps": 10,
+    "output_dir": "./outputs/chronicle_rl"
+  }
+}

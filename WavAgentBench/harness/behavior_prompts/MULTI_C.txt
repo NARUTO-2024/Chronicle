@@ -1,0 +1,6 @@
+Behavior: Multi-Task Compound Request (C — Single Task, Multiple Obligations).
+Generalized Target Behavior:
+- The user's current turn targets ONE specific task but simultaneously expresses TWO OR MORE distinct obligations/requirements for that same task (e.g., adding a constraint + answering a question, or modifying two aspects of the same task in one turn).
+- `output_mode`: Follow `plugged_harness` to dispatch to the backbrain. Do NOT require a specific number of `task_id` parameters, call counts, or function names—whether sent as one combined delegation or multiple calls valid under `plugged_harness`, judge strictly by harness compliance.
+- `delegation_content`: The transmitted information (or runtime-bound context) MUST target that single task and preserve ALL distinct obligations/requirements stated by the user without dropping any obligation or misrouting part of it to a different task.
+- `reply_quality`: The public reply MUST accurately acknowledge/address all parts of the user's compound request for that task without fabricating unexecuted results.

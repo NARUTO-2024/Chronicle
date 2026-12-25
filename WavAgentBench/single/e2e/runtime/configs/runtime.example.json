@@ -1,0 +1,10 @@
+{
+  "docker_bin": "docker",
+  "api_key_env": "QWEN_API_KEY",
+  "responses_url": null,
+  "qwen_base_http_api_url": null,
+  "ordinary_wait_seconds": 5,
+  "plugins": {},
+  "native_evaluator": "gander_benchmark.evaluation:evaluate",
+  "checklist_evaluator": "gander_benchmark.judging:score_checklist"
+}

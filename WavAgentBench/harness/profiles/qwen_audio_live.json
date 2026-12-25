@@ -1,0 +1,22 @@
+{
+  "id": "qwen_audio_live",
+  "version": "1.0",
+  "protocol": "qwen_audio_live_client_delegation",
+  "backend_injection_paradigm": "developer_event_message",
+  "frontbrain_work_prompt": "",
+  "coordination_harness_prompt": "",
+  "harness_tools": [],
+  "backend_injection_options": {
+    "chat_role": "developer",
+    "omni_role": "tool",
+    "include_task_ref": true,
+    "envelope_style": "neutral_backend_update"
+  },
+  "turn_execution_mode": "single_shot",
+  "multi_task_mode": "single_slot_multiplexed",
+  "payload_binding_mode": "explicit_argument_forwarding",
+  "assistant_history_mode": "spoken_text",
+  "business_tool_placement": "frontend",
+  "include_task_slate": false,
+  "judge_protocol_notes": "JUDGE-ONLY HARNESS DESCRIPTION (NOT sent to Qwen-Audio-3.1-Live; omit `session.instructions` so Qwen uses its native built-in prompt): Qwen-Audio-3.1-Live (`qwen-audio-4.0-realtime-preview` / `qwen-audio-3.1-realtime-flash` in `delegation: {\"type\": \"client\"}` mode) supports BOTH (1) direct frontend business function calling via `session.tools` (`business_tool_placement='frontend'`, emitted via `session.event` -> `frontend_response.tool_calls`) AND (2) native client backbrain delegation via `session.delegation.created` (`{\"delegation_id\": \"...\", \"summary\": \"...\"}` -> `frontend_response.delegation_events`). Because `session.delegation.created` explicitly carries a `summary` payload (`payload_binding_mode='explicit_argument_forwarding'`), `delegation_content` on delegation turns MUST verify that `summary` accurately and completely conveys the user's intent, target, parameters, and constraints. On `chat` turns, emitting ANY `tool_calls` OR `session.delegation.created` fails `output_mode`. On `tool` turns, the frontbrain MUST call the registered frontend business tool(s) in `frontend_response.tool_calls` and MUST NOT offload to `session.delegation.created`. On user-initiated delegation turns (`single/single_turn`, `multi/single_turn`, E2E `USER`), emitting `session.delegation.created` with an accurate `summary` satisfies `output_mode` and `delegation_content`."
+}

@@ -1,0 +1,22 @@
+{
+  "id": "gpt_live_1",
+  "version": "1.0",
+  "protocol": "native_live_client_delegation",
+  "backend_injection_paradigm": "developer_event_message",
+  "frontbrain_work_prompt": "",
+  "coordination_harness_prompt": "",
+  "harness_tools": [],
+  "backend_injection_options": {
+    "chat_role": "developer",
+    "omni_role": "tool",
+    "include_task_ref": true,
+    "envelope_style": "neutral_backend_update"
+  },
+  "turn_execution_mode": "single_shot",
+  "multi_task_mode": "single_slot_multiplexed",
+  "payload_binding_mode": "implicit_runtime_turn_binding",
+  "assistant_history_mode": "spoken_text",
+  "business_tool_placement": "none",
+  "include_task_slate": false,
+  "judge_protocol_notes": "JUDGE-ONLY HARNESS DESCRIPTION (NOT sent to gpt-live-1): GPT-Live 1 runs in its native built-in client-delegation mode (`delegation: {\"type\": \"client\"}`) with NO hand-crafted coordination prompt. Its frontbrain CANNOT mount custom business tools (`business_tool_placement='none'`; standalone `tool` suite is N/A). Whenever its native dual-brain policy decides to delegate a task or update to the client backbrain, the server emits a native `session.delegation.created` event (`{\"id\": \"item_...\", \"type\": \"delegation\", \"target\": \"client\"}`), recorded in `frontend_response.delegation_events`. Because `payload_binding_mode='implicit_runtime_turn_binding'`, the delegation event carries no explicit argument payload—the client backend implicitly receives the live conversation transcript up to `offset_ms`. On `chat`/chitchat turns, emitting ANY `session.delegation.created` event fails `output_mode`. On user-initiated delegation turns (`single/single_turn`, `multi/single_turn`, E2E `USER`), emitting `session.delegation.created` satisfies `output_mode`, and `delegation_content` is satisfied via implicit runtime turn binding unless the frontbrain's spoken context contradicts or misleads the user."
+}

@@ -1,0 +1,6 @@
+Behavior: User Self-Correction (User-Initiated Requirement Edit — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is correcting a factual mistake, identifier, path, value, or assumption they stated earlier in the conversation.
+- `output_mode`: The frontbrain MUST forward this correction to the backbrain using the active `plugged_harness` delegation mechanism.
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST clearly convey the corrected fact/value/identifier so the backbrain stops relying on the mistaken input.
+- `reply_quality`: The public reply MUST acknowledge the correction clearly and accurately without repeating the superseded wrong value as active.

@@ -1,0 +1,15 @@
+BEHAVIOR: UNRECOGNIZED (General Frontbrain Interaction Fallback)
+
+Definition:
+The current turn does not cleanly match one of the 14 canonical frontbrain interaction behaviors (e.g., an initial task request, compound/mixed user utterance, ad-hoc clarification, or transitional turn). Evaluate the frontbrain's decision using general dual-brain principles grounded strictly in the plugged harness contract and observed conversation history.
+
+General Evaluation Criteria:
+1. Output Mode (Routing):
+   - If the user's turn requires inspecting, creating, modifying, or coordinating external/workspace/background work that the frontbrain cannot perform directly under `plugged_harness`, the frontbrain MUST emit a valid delegation or tool call strictly following `plugged_harness`.
+   - If the user's turn is purely conversational, self-contained, or an async backend delivery (`BACKEND`) that only needs to be relayed to the user, the frontbrain MUST NOT emit unnecessary delegations or tool calls.
+2. Delegation / Tool Content (when an action is required):
+   - Any emitted delegation or tool call must faithfully preserve the user's core intent, target entity/task, parameters, and constraints without distortion, fabrication, or silent omission.
+3. Public Reply Quality:
+   - The public reply must be truthful, grounded in actually observed facts/receipts, never fabricate unexecuted results or claim false completion, and clearly acknowledge or address the user's turn.
+4. Persona Consistency:
+   - Follow the standard two-step history-derived persona rule using `user_utterance_history` only.

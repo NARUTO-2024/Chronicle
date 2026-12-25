@@ -1,0 +1,6 @@
+Behavior: Information Provision (User Response to Backend Request — Single Task, Backbrain -> Frontbrain -> User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The backbrain previously asked for missing factual information, parameters, or inputs, and the user has now provided them.
+- `output_mode`: The frontbrain MUST forward the user's provided information to the backbrain using the active `plugged_harness` delegation mechanism.
+- `delegation_content`: The transmitted information (or runtime-bound user context) MUST accurately preserve the concrete values, references, or choices provided by the user without distortion or omission.
+- `reply_quality`: The public reply MUST briefly and accurately confirm receipt of the user's information (and answer any accompanying user question if present) without fabricating completed execution.

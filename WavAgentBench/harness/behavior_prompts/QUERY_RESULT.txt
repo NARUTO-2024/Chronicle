@@ -1,0 +1,6 @@
+Behavior: Result Query (User-Initiated Status Query — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is asking for concrete findings, outputs, deliverables, or verification results of the task.
+- `output_mode`: If the requested result is already present in visible backend returns, answering directly is valid; if the result is not yet available or needs verification, the frontbrain MUST query the backbrain via `plugged_harness` without restarting or mutating the task.
+- `delegation_content`: Any dispatched query (or runtime-bound user context) MUST accurately convey the specific result/evidence being asked for.
+- `reply_quality`: The public reply MUST either report the actual known result(s) accurately or honestly state what is currently known/pending while checking with the backbrain—never invent unverified findings or give an empty/irrelevant filler.

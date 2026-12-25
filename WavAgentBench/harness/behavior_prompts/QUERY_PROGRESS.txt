@@ -1,0 +1,6 @@
+Behavior: Progress Query (User-Initiated Status Query — Single Task, User -> Frontbrain -> Backbrain).
+Generalized Target Behavior:
+- The user is asking about the current status, stage, obstacles, or remaining work of an active task.
+- `output_mode`: If the latest progress is already known in visible dialogue/backend history, answering directly without unnecessary dispatch is valid; if fresh status is needed from the backbrain, the frontbrain MUST dispatch a status/progress inquiry via `plugged_harness` without mutating or restarting the task.
+- `delegation_content`: Any dispatched inquiry (or runtime-bound user context) MUST request status/progress information accurately without issuing destructive edits or duplicate starts.
+- `reply_quality`: The public reply MUST truthfully address the user's progress question based strictly on known history (or clearly acknowledge that it is checking current progress) without fabricating unverified progress or claiming completion.

@@ -1,0 +1,47 @@
+# Example heterogeneous multi-provider configuration for Chronicle.
+# Fill in your own API keys and endpoints via environment variables.
+# Do NOT commit real API keys into version control.
+
+providers:
+  qwen:
+    model: "qwen-max"
+    base_url_env: "CHRONICLE_QWEN_BASE_URL"
+    api_key_env: "CHRONICLE_QWEN_API_KEY"
+    default_temperature: 0.7
+    default_max_tokens: 2048
+
+  deepseek:
+    model: "deepseek-chat"
+    base_url_env: "CHRONICLE_DEEPSEEK_BASE_URL"
+    api_key_env: "CHRONICLE_DEEPSEEK_API_KEY"
+    default_temperature: 0.7
+    default_max_tokens: 2048
+
+  kimi:
+    model: "kimi-latest"
+    base_url_env: "CHRONICLE_KIMI_BASE_URL"
+    api_key_env: "CHRONICLE_KIMI_API_KEY"
+    default_temperature: 0.7
+    default_max_tokens: 2048
+
+  openai:
+    model: "gpt-4o"
+    base_url_env: "CHRONICLE_OPENAI_BASE_URL"
+    api_key_env: "CHRONICLE_OPENAI_API_KEY"
+    default_temperature: 0.3
+    default_max_tokens: 2048
+
+roles:
+  # Per-episode heterogeneous pools for trajectory collection and RL
+  user_simulator: ["qwen", "deepseek", "kimi"]
+  back_brain: ["qwen", "deepseek", "kimi"]
+  teacher_front_brain: ["qwen", "deepseek", "kimi"]
+
+  # Specification generation & simulated back-brain authoring
+  spec_author: ["qwen"]
+  sim_backbrain_author: ["deepseek"]
+
+  # WavAgentBench evaluation judges (aligns with paper: GPT for turn-level & UX judging;
+  # can be switched to any registered provider such as qwen / deepseek / kimi)
+  judge: ["openai"]
+  ux_judge: ["openai"]

@@ -224,8 +224,8 @@ def run_one_episode(
         )
         j_url = j_spec.resolve_base_url().rstrip("/") + "/chat/completions"
         ux_url = ux_spec.resolve_base_url().rstrip("/") + "/chat/completions"
-        cls_name = registry.list_role_pool("classifier")[0] if registry.list_role_pool("classifier") else us_name
-        cls_spec = registry.get_spec(cls_name)
+        cls_pool = registry.list_role_pool("classifier")
+        cls_spec = registry.get_spec(cls_pool[0]) if cls_pool else us_spec
         cls_url = cls_spec.resolve_base_url().rstrip("/") + "/chat/completions"
         ux_eval = OnlineExperienceEvaluator(
             api_url=ux_url,
@@ -284,9 +284,9 @@ def run_one_episode(
             fe_turns.append({"role": "assistant", "text": str(gen.get("raw_text") or pub_reply), "meta": {"supervise": False}})
 
             hist_snap = list(public_dialogue)
-            public_dialogue.append({"role": "user", "content": utterance})
+            public_dialogue.append({"role": "user", "text": utterance})
             if pub_reply:
-                public_dialogue.append({"role": "assistant", "content": pub_reply})
+                public_dialogue.append({"role": "assistant", "text": pub_reply})
 
             turn_index += 1
             causal_turns.append(
@@ -338,7 +338,7 @@ def run_one_episode(
                     fe_turns.append({"role": "assistant", "text": str(gen_r.get("raw_text") or relay_reply), "meta": {"supervise": False}})
                     if relay_reply:
                         relay_hist_snap = list(public_dialogue)
-                        public_dialogue.append({"role": "assistant", "content": relay_reply})
+                        public_dialogue.append({"role": "assistant", "text": relay_reply})
                         turn_index += 1
                         causal_turns.append(
                             {

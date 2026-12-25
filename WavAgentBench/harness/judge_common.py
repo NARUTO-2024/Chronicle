@@ -196,12 +196,17 @@ def extract_user_utterance_history(
 ) -> list[dict[str, Any]]:
     out: list[dict[str, Any]] = []
     for ev in history:
-        if ev.get("type") == "user" and str(ev.get("text") or "").strip():
-            out.append({"turn_index": len(out), "text": str(ev["text"]).strip(), "is_current_turn": False})
-    if isinstance(current_input, Mapping) and current_input.get("trigger_type") == "user":
-        ev = current_input.get("event") or {}
-        if str(ev.get("text") or "").strip():
-            out.append({"turn_index": len(out), "text": str(ev["text"]).strip(), "is_current_turn": True})
+        role = str(ev.get("type") or ev.get("role") or "").lower()
+        txt = str(ev.get("text") or ev.get("content") or "").strip()
+        if role == "user" and txt:
+            out.append({"turn_index": len(out), "text": txt, "is_current_turn": False})
+    if isinstance(current_input, Mapping):
+        trig = str(current_input.get("trigger_type") or current_input.get("role") or "").lower()
+        if trig == "user":
+            ev = current_input.get("event") if isinstance(current_input.get("event"), Mapping) else current_input
+            txt = str(ev.get("text") or ev.get("content") or "").strip()
+            if txt:
+                out.append({"turn_index": len(out), "text": txt, "is_current_turn": True})
     return out
 
 

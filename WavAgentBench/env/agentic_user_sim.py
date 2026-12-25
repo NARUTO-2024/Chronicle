@@ -498,7 +498,7 @@ class AgenticUserSimulator:
 
         # Compact sliding dialogue window (prevents O(T^2) token growth!)
         recent_dialogue = [
-            {"role": m.get("role", "user"), "text": str(m.get("text") or "")[:360]}
+            {"role": m.get("role", "user"), "text": str(m.get("text") or m.get("content") or "")[:360]}
             for m in public_dialogue[-self.max_dialogue_window :]
         ]
 

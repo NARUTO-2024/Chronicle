@@ -23,7 +23,7 @@ def evaluate_prediction(
     *,
     api_url: str,
     api_key: str,
-    judge_model: str = "qwen3.8-max",
+    judge_model: str = "gpt-6.2-sol",
 ) -> dict[str, Any]:
     profile = load_profile(harness_name)
     messages, packet = build_judge_request(
@@ -46,9 +46,9 @@ def main() -> None:
     ap.add_argument("--predictions", required=True)
     ap.add_argument("--harness", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--api-url", default=os.environ.get("JUDGE_API_URL", "https://api.example.com/v1"))
-    ap.add_argument("--api-key", default=os.environ.get("JUDGE_API_KEY", ""))
-    ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "qwen3.8-max"))
+    ap.add_argument("--api-url", default=os.environ.get("OPENAI_BASE_URL", os.environ.get("JUDGE_API_URL", "https://api.openai.com/v1")))
+    ap.add_argument("--api-key", default=os.environ.get("OPENAI_API_KEY", os.environ.get("JUDGE_API_KEY", "")))
+    ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "gpt-6.2-sol"))
     args = ap.parse_args()
 
     samples_dir = Path(__file__).resolve().parent / "samples"

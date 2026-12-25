@@ -180,21 +180,22 @@ class ProviderRegistry:
         reg.register(
             ProviderSpec(
                 name="openai",
-                model=os.environ.get("CHRONICLE_OPENAI_MODEL", "gpt-4o"),
-                base_url_env="CHRONICLE_OPENAI_BASE_URL",
-                api_key_env="CHRONICLE_OPENAI_API_KEY",
+                model=os.environ.get("OPENAI_MODEL", os.environ.get("CHRONICLE_OPENAI_MODEL", "gpt-6.2-sol")),
+                base_url=os.environ.get("OPENAI_BASE_URL", os.environ.get("CHRONICLE_OPENAI_BASE_URL", "https://api.openai.com/v1")),
+                base_url_env="OPENAI_BASE_URL",
+                api_key_env="OPENAI_API_KEY",
             )
         )
         # Bind roles to configured providers (or full heterogeneous pool when none are set yet)
         configured = [
             name
-            for name, env_key in [
-                ("qwen", "CHRONICLE_QWEN_API_KEY"),
-                ("deepseek", "CHRONICLE_DEEPSEEK_API_KEY"),
-                ("kimi", "CHRONICLE_KIMI_API_KEY"),
-                ("openai", "CHRONICLE_OPENAI_API_KEY"),
+            for name, env_keys in [
+                ("qwen", ("CHRONICLE_QWEN_API_KEY",)),
+                ("deepseek", ("CHRONICLE_DEEPSEEK_API_KEY",)),
+                ("kimi", ("CHRONICLE_KIMI_API_KEY",)),
+                ("openai", ("OPENAI_API_KEY", "CHRONICLE_OPENAI_API_KEY")),
             ]
-            if os.environ.get(env_key, "").strip()
+            if any(os.environ.get(k, "").strip() for k in env_keys)
         ]
         hetero_pool = configured if configured else ["qwen", "deepseek", "kimi"]
         reg.bind_role("user_simulator", hetero_pool)

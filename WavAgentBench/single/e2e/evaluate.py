@@ -6,7 +6,7 @@ Provides two reusable evaluation modules usable by ANY model and ANY harness:
      - Triggered on every real public frontbrain reply before the User Simulator advances.
      - Step 1: Classify reply into `ACKNOWLEDGEMENT`, `EXPLANATION`, or `RESOLUTION`
        using ONLY user-visible public dialogue up to that reply.
-     - Step 2: Independent judge (`qwen3.8-max`) scores 1-5 on factual accuracy,
+     - Step 2: Independent judge (`gpt-6.2-sol`) scores 1-5 on factual accuracy,
        completeness/clarity, and persona alignment.
   2. `TwoStageTurnEvaluator` (prefix-cache optimized multi-turn judging):
      - Call 1: Classify the turn into one of the 14 canonical frontbrain behaviors
@@ -140,7 +140,7 @@ class OnlineExperienceEvaluator:
         *,
         api_url: str,
         api_key: str,
-        judge_model: str = "qwen3.8-max",
+        judge_model: str = "gpt-6.2-sol",
     ) -> None:
         self.api_url = api_url
         self.api_key = api_key
@@ -230,7 +230,7 @@ class TwoStageTurnEvaluator:
         *,
         api_url: str,
         api_key: str,
-        judge_model: str = "qwen3.8-max",
+        judge_model: str = "gpt-6.2-sol",
     ) -> None:
         self.profile = load_profile(harness_name)
         self.api_url = api_url
@@ -478,9 +478,9 @@ def main() -> None:
     ap.add_argument("--turns", required=True, help="JSONL of causal E2E turns for one episode")
     ap.add_argument("--harness", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--api-url", default=os.environ.get("JUDGE_API_URL", "https://api.example.com/v1"))
-    ap.add_argument("--api-key", default=os.environ.get("JUDGE_API_KEY", ""))
-    ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "qwen3.8-max"))
+    ap.add_argument("--api-url", default=os.environ.get("OPENAI_BASE_URL", os.environ.get("JUDGE_API_URL", "https://api.openai.com/v1")))
+    ap.add_argument("--api-key", default=os.environ.get("OPENAI_API_KEY", os.environ.get("JUDGE_API_KEY", "")))
+    ap.add_argument("--judge-model", default=os.environ.get("JUDGE_MODEL", "gpt-6.2-sol"))
     args = ap.parse_args()
 
     ev = TwoStageTurnEvaluator(

@@ -48,100 +48,58 @@ def secondary_settings():
 
 
 class QwenChat:
+    """Official OpenAI API chat transport for multi-task E2E judging and simulation.
+
+    Default model: `gpt-6.2-sol` (https://developers.openai.com/zh-Hans/api/docs/models/gpt-6.2-sol).
+    Configure credentials via `OPENAI_API_KEY` (and optional `OPENAI_BASE_URL`, `JUDGE_MODEL`).
+    """
+
     def __init__(self, directory, role):
         bootstrap()
         self.directory, self.role = Path(directory), role
+        self.model = os.environ.get('JUDGE_MODEL', os.environ.get('OPENAI_MODEL', 'gpt-6.2-sol')).strip() or 'gpt-6.2-sol'
+        self.base_url = os.environ.get('OPENAI_BASE_URL', 'https://api.openai.com/v1').rstrip('/')
         self.secondary = None
         self.retry = RetryAudit(directory, role)
         self.options = retry_options()
 
-    def _maas_call(self, messages, tools, json_mode):
-        from urllib.request import Request, urlopen
-        from urllib.error import HTTPError
-        key = os.environ.get('CHRONICLE_API_KEY', '').strip()
-        if not key:
-            kf = os.environ.get('MAAS_API_KEY_FILE', '.')
-            key = Path(kf).read_text(encoding='utf-8').strip()
-        url = os.environ.get('MAAS_CHAT_URL', 'https://api.example.com/v1')
-        payload = {
-            'model': 'qwen3.8-max',
-            'stream': False,
-            'enable_thinking': False,
-            'messages': messages,
-            'temperature': 0.0,
-            'max_tokens': 4096,
-        }
-        if tools:
-            payload['tools'] = tools
-            payload['tool_choice'] = 'auto'
-            payload['parallel_tool_calls'] = False
-        elif json_mode:
-            payload['response_format'] = {'type': 'json_object'}
-        req = Request(
-            url,
-            data=json.dumps(payload, ensure_ascii=False).encode('utf-8'),
-            headers={'Authorization': 'Bearer ' + key, 'Content-Type': 'application/json', 'Accept': 'application/json'},
-            method='POST',
-        )
-        try:
-            with urlopen(req, timeout=240) as resp:
-                data = json.loads(resp.read().decode('utf-8'))
-        except HTTPError as err:
-            error = RuntimeError(f'MaaS HTTP {err.code}: {err.reason}')
-            error.http_status = err.code
-            raise error from None
-        choice = (data.get('choices') or [{}])[0]
-        msg = dict(choice.get('message') or {})
-        return {'message': msg, 'finish_reason': choice.get('finish_reason'), 'request_id': data.get('id')}
-
-    def _primary(self, messages, tools, json_mode):
-        if os.environ.get('E2E_MULTI_USE_MAAS') == '1' or (not os.environ.get('QWEN_API_KEY') and (os.environ.get('MAAS_API_KEY_FILE') or os.environ.get('CHRONICLE_API_KEY'))):
-            return self._maas_call(messages, tools, json_mode)
-        import dashscope
-        dashscope.api_key = os.environ['QWEN_API_KEY']
-        dashscope.base_http_api_url = os.environ['QWEN_BASE_HTTP_API_URL']
-        kw = dict(model='qwen3.8-max', messages=messages, result_format='message',
-                  temperature=0.0, top_p=0.01, top_k=0, max_tokens=8000,
-                  enable_thinking=False, enable_search=False, request_timeout=240)
-        if tools:
-            kw['tools'] = tools
-        if json_mode:
-            kw['response_format'] = {'type': 'json_object'}
-        # aliyun.py uses MultiModalConversation for qwen3.8, even for text inputs.
-        result = dashscope.MultiModalConversation.call(**kw)
-        if int(result.status_code) != 200:
-            error = RuntimeError('Primary Qwen HTTP ' + str(result.status_code))
-            error.http_status = int(result.status_code)
-            error.reason_code = str(getattr(result, 'code', '') or 'primary_http_error')
-            raise error
-        choice = result.output.choices[0]
-        message = dict(choice.message)
-        if isinstance(message.get('content'), list):
-            message['content'] = ''.join(p.get('text', '') for p in message['content'])
-        return {'message': message, 'finish_reason': choice.finish_reason,
-                'request_id': result.request_id}
-
-    def _fallback(self, messages, tools, json_mode):
-        if os.environ.get('E2E_MULTI_USE_MAAS') == '1' or (not os.environ.get('QWEN_API_KEY') and (os.environ.get('MAAS_API_KEY_FILE') or os.environ.get('CHRONICLE_API_KEY'))):
-            return self._maas_call(messages, tools, json_mode)
+    def _openai_call(self, messages, tools, json_mode):
         from openai import OpenAI
+        api_key = (os.environ.get('OPENAI_API_KEY') or os.environ.get('JUDGE_API_KEY') or '').strip()
+        if not api_key:
+            raise RuntimeError('Missing OpenAI API key: export OPENAI_API_KEY before running evaluation.')
         if self.secondary is None:
-            self.secondary = OpenAI(**secondary_settings(), timeout=240, max_retries=0)
-        kw = dict(model='qwen3.8-max', messages=messages, max_tokens=8000, temperature=0,
-                  extra_body={'enable_thinking': False})
+            self.secondary = OpenAI(api_key=api_key, base_url=self.base_url, timeout=240, max_retries=0)
+        kw = dict(
+            model=self.model,
+            messages=messages,
+            max_completion_tokens=4096,
+            temperature=0.0,
+        )
         if tools:
             kw['tools'] = tools
-        if json_mode:
+            kw['tool_choice'] = 'auto'
+            kw['parallel_tool_calls'] = False
+        elif json_mode:
             kw['response_format'] = {'type': 'json_object'}
         result = self.secondary.chat.completions.create(**kw)
-        return {'message': result.choices[0].message.model_dump(exclude_none=True),
-                'finish_reason': result.choices[0].finish_reason, 'request_id': result.id}
+        return {
+            'message': result.choices[0].message.model_dump(exclude_none=True),
+            'finish_reason': result.choices[0].finish_reason,
+            'request_id': result.id,
+        }
+
+    def _primary(self, messages, tools, json_mode):
+        return self._openai_call(messages, tools, json_mode)
+
+    def _fallback(self, messages, tools, json_mode):
+        return self._openai_call(messages, tools, json_mode)
 
     async def call(self, messages, tools=None, json_mode=True, *, route='primary'):
         from gander_benchmark.runtime import technical_retry as retry
         ident = uuid.uuid4().hex
         append(self.directory / 'model_requests.jsonl', {'id': ident, 'role': self.role,
-               'messages': messages, 'tools': tools, 'model': 'qwen3.8-max'})
+               'messages': messages, 'tools': tools, 'model': self.model})
         selected = None
 
         async def primary(*unused):

@@ -312,32 +312,33 @@ def validate_verdict(raw: str | Mapping[str, Any], evaluator_mode: str) -> dict[
 def call_judge_llm(
     messages: list[dict[str, str]],
     *,
-    api_url: str,
-    api_key: str,
-    model: str = "qwen3.8-max",
+    api_url: str = "https://api.openai.com/v1/chat/completions",
+    api_key: str = "",
+    model: str = "gpt-6.2-sol",
     timeout: float = 90.0,
     retries: int = 3,
 ) -> dict[str, Any]:
-    """Call an OpenAI-compatible Chat Completions judge endpoint."""
+    """Call an OpenAI Chat Completions judge endpoint (default: gpt-6.2-sol).
+
+    Reference: https://developers.openai.com/zh-Hans/api/docs/models/gpt-6.2-sol
+    """
     import os
     import time
 
-    flash_kf = os.environ.get("FLASH_KEY_FILE")
-    if flash_kf and "flash" in (model or "").lower():
-        try:
-            fk = open(flash_kf, encoding="utf-8").read().strip()
-            if fk:
-                api_key = fk
-        except Exception:
-            pass
+    key = (api_key or os.environ.get("OPENAI_API_KEY") or os.environ.get("JUDGE_API_KEY") or "").strip()
+    if not key:
+        raise RuntimeError("Missing API key: pass --api-key or export OPENAI_API_KEY.")
+    endpoint = (api_url or os.environ.get("OPENAI_BASE_URL") or "https://api.openai.com/v1").rstrip("/")
+    if not endpoint.endswith("/chat/completions"):
+        endpoint = f"{endpoint}/chat/completions"
+
     eff_retries = max(1, retries)
     body = json.dumps(
         {
             "model": model,
             "messages": messages,
             "temperature": 0.0,
-            "max_tokens": 2048,
-            "enable_thinking": False,
+            "max_completion_tokens": 2048,
             "response_format": {"type": "json_object"},
         },
         ensure_ascii=False,
@@ -346,9 +347,9 @@ def call_judge_llm(
     for attempt in range(eff_retries):
         try:
             req = urllib.request.Request(
-                api_url,
+                endpoint,
                 data=body,
-                headers={"Content-Type": "application/json", "Authorization": f"Bearer {api_key}"},
+                headers={"Content-Type": "application/json", "Authorization": f"Bearer {key}"},
                 method="POST",
             )
             with urllib.request.urlopen(req, timeout=timeout) as resp:

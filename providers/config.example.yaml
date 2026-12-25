@@ -25,10 +25,12 @@ providers:
     default_max_tokens: 2048
 
   openai:
-    model: "gpt-4o"
-    base_url_env: "CHRONICLE_OPENAI_BASE_URL"
-    api_key_env: "CHRONICLE_OPENAI_API_KEY"
-    default_temperature: 0.3
+    # Official OpenAI API: https://developers.openai.com/zh-Hans/api/docs/models/gpt-6.2-sol
+    model: "gpt-6.2-sol"
+    base_url: "https://api.openai.com/v1"
+    base_url_env: "OPENAI_BASE_URL"
+    api_key_env: "OPENAI_API_KEY"
+    default_temperature: 0.0
     default_max_tokens: 2048
 
 roles:

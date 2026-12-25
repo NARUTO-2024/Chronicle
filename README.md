@@ -5,8 +5,8 @@
 </p>
 
 <p align="center">
-  <a href="https://naruto-2024.github.io/chronicle.github.io/static/files/Chronicle.pdf"><img src="https://img.shields.io/badge/Paper-PDF-B33A3A?style=flat-square" alt="Paper PDF"></a>
-  <a href="https://naruto-2024.github.io/chronicle.github.io/"><img src="https://img.shields.io/badge/Project-Live_Demo-2563EB?style=flat-square" alt="Project page and demos"></a>
+  <a href=""><img src="https://img.shields.io/badge/Paper-PDF-B33A3A?style=flat-square" alt="Paper PDF"></a>
+  <a href="https://naruto-2024.github.io/chronicle.github.io/"><img src="https://img.shields.io/badge/Project-Page-2563EB?style=flat-square" alt="Project page"></a>
   <a href="https://huggingface.co/li-Chronicle/Chronicle-Gander"><img src="https://img.shields.io/badge/Model-Chronicle--Gander-B4630C?style=flat-square" alt="Chronicle-Gander weights"></a>
   <a href="https://huggingface.co/datasets/li-Chronicle/Chronicle_stage1.2.3_dataset"><img src="https://img.shields.io/badge/Training-Data-087F68?style=flat-square" alt="Training data"></a>
   <a href="https://huggingface.co/datasets/li-Chronicle/WavAgentBench"><img src="https://img.shields.io/badge/Benchmark-WavAgentBench-5746AD?style=flat-square" alt="WavAgentBench"></a>

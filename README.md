@@ -5,18 +5,10 @@
 </p>
 
 <p align="center">
-  Yangzhuo Li<sup>1*</sup>, Yifu Chen<sup>2*</sup>, Shengpeng Ji<sup>2*</sup>, Shangyue Jia<sup>3</sup>,<br>
-  Hongchen Pan<sup>1</sup>, Changhao Pan<sup>2</sup>, Jingyu Lu<sup>2</sup>, Tianle Liang<sup>2</sup>,<br>
-  Haorong Ying<sup>1</sup>, Wenrui Liu<sup>2</sup>, Sitong Cheng<sup>4</sup>, Fei Liu<sup>5</sup>,<br>
-  Zhou Zhao<sup>2</sup>, Liumeng Xue<sup>3</sup>, Lin Li<sup>1†</sup>, Qingyang Hong<sup>1†</sup>
-</p>
-
-<p align="center">
-  <sup>1</sup> Xiamen University &nbsp;·&nbsp; <sup>2</sup> Zhejiang University &nbsp;·&nbsp; <sup>3</sup> Nanjing University<br>
-  <sup>4</sup> Hong Kong University of Science and Technology<br>
-  <sup>5</sup> University of Science and Technology of China<br>
-  <sup>*</sup> Equal contribution. &nbsp; <sup>†</sup> Corresponding authors.<br>
-  <a href="mailto:liyangzhuo49@gmail.com">liyangzhuo49@gmail.com</a>
+  Yangzhuo Li, Yifu Chen, Shengpeng Ji, Shangyue Jia,<br>
+  Hongchen Pan, Changhao Pan, Jingyu Lu, Tianle Liang,<br>
+  Haorong Ying, Wenrui Liu, Sitong Cheng, Fei Liu,<br>
+  Zhou Zhao, Liumeng Xue, Lin Li, Qingyang Hong
 </p>
 
 <p align="center">

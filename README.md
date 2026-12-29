@@ -5,7 +5,7 @@
 </p>
 
 <p align="center">
-  <a href=""><img src="https://img.shields.io/badge/Paper-PDF-B33A3A?style=flat-square" alt="Paper PDF"></a>
+  <a href="https://arxiv.org/pdf/2612.41890"><img src="https://img.shields.io/badge/arXiv-2612.41890-B33A3A?style=flat-square" alt="Chronicle paper on arXiv (PDF)"></a>
   <a href="https://naruto-2024.github.io/chronicle.github.io/"><img src="https://img.shields.io/badge/Project-Page-2563EB?style=flat-square" alt="Project page"></a>
   <a href="https://huggingface.co/li-Chronicle/Chronicle-Gander"><img src="https://img.shields.io/badge/Model-Chronicle--Gander-B4630C?style=flat-square" alt="Chronicle-Gander weights"></a>
   <a href="https://huggingface.co/datasets/li-Chronicle/Chronicle_stage1.2.3_dataset"><img src="https://img.shields.io/badge/Training-Data-087F68?style=flat-square" alt="Training data"></a>
@@ -60,7 +60,7 @@ With the native Gander harness, Chronicle-Gander improves single-task completion
 | Gander | **80.0** | 14.4 | 45.5 | 30.2 | 7.6 | 38.5 | 6.9 |
 | Chronicle-Gander | 77.5 | **30.0** | **85.5** | **68.9** | **55.5** | **54.7** | **12.1** |
 
-All scores are percentages. The single-task delegation score covers the 400 user turns. Relay covers the other 100 worker updates. See the [paper](https://naruto-2024.github.io/chronicle.github.io/static/files/Chronicle.pdf) for all models and harnesses.
+All scores are percentages. The single-task delegation score covers the 400 user turns. Relay covers the other 100 worker updates. See the [paper](https://arxiv.org/pdf/2612.41890) for all models and harnesses.
 
 ## Quick start
 
@@ -239,12 +239,16 @@ This checks data loading and the provider registry. For full training, review th
 ```bibtex
 @misc{li2026chronicle,
   title  = {{Chronicle}: A Unified Data, Post-Training, and Evaluation Framework for Real-Time Dual-Brain Voice Agents},
-  author = {Li, Yangzhuo and Chen, Yifu and Ji, Shengpeng and Pan, Changhao and
-            Jia, Shangyue and Lu, Jingyu and Liang, Tianle and Liu, Wenrui and
-            Ying, Haorong and Liu, Fei and Pan, ChengHong and Xue, Liumeng and
-            Li, Lin and Hong, Qingyang},
+  author = {Li, Yangzhuo and Chen, Yifu and Ji, Shengpeng and
+            Jia, Shangyue and Pan, Hongchen and Pan, Changhao and
+            Lu, Jingyu and Liang, Tianle and Ying, Haorong and
+            Liu, Wenrui and Liu, Fei and Cheng, Sitong and
+            Xue, Liumeng and Li, Lin and Hong, Qingyang},
   year   = {2026},
-  url    = {https://naruto-2024.github.io/chronicle.github.io/static/files/Chronicle.pdf}
+  eprint = {2612.41890},
+  archivePrefix = {arXiv},
+  primaryClass  = {eess.AS},
+  url    = {https://arxiv.org/pdf/2612.41890}
 }
 ```
 

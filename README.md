@@ -5,6 +5,18 @@
 </p>
 
 <p align="center">
+  Yangzhuo Li<sup>1*</sup>, Yifu Chen<sup>2*†</sup>, Shengpeng Ji<sup>2*</sup>, Shangyue Jia<sup>3</sup>, Hongchen Pan<sup>1</sup>,<br>
+  Changhao Pan<sup>2</sup>, Jingyu Lu<sup>2</sup>, Tianle Liang<sup>2</sup>, Haorong Ying<sup>1</sup>, Wenrui Liu<sup>2</sup>,<br>
+  Fei Liu, Sitong Cheng, Liumeng Xue<sup>3</sup>, Lin Li<sup>1†</sup>, Qingyang Hong<sup>1†</sup>
+</p>
+
+<p align="center">
+  <sup>1</sup> Xiamen University &nbsp;·&nbsp; <sup>2</sup> Zhejiang University &nbsp;·&nbsp; <sup>3</sup> Nanjing University<br>
+  <sup>*</sup> Equal contribution. &nbsp; <sup>†</sup> Corresponding authors.<br>
+  <a href="mailto:liyangzhuo49@gmail.com">liyangzhuo49@gmail.com</a>
+</p>
+
+<p align="center">
   <a href="https://arxiv.org/pdf/2612.41890"><img src="https://img.shields.io/badge/arXiv-2612.41890-B33A3A?style=flat-square" alt="Chronicle paper on arXiv (PDF)"></a>
   <a href="https://naruto-2024.github.io/chronicle.github.io/"><img src="https://img.shields.io/badge/Project-Page-2563EB?style=flat-square" alt="Project page"></a>
   <a href="https://huggingface.co/li-Chronicle/Chronicle-Gander"><img src="https://img.shields.io/badge/Model-Chronicle--Gander-B4630C?style=flat-square" alt="Chronicle-Gander weights"></a>

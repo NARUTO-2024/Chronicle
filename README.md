@@ -5,13 +5,16 @@
 </p>
 
 <p align="center">
-  Yangzhuo Li<sup>1*</sup>, Yifu Chen<sup>2*†</sup>, Shengpeng Ji<sup>2*</sup>, Shangyue Jia<sup>3</sup>, Hongchen Pan<sup>1</sup>,<br>
-  Changhao Pan<sup>2</sup>, Jingyu Lu<sup>2</sup>, Tianle Liang<sup>2</sup>, Haorong Ying<sup>1</sup>, Wenrui Liu<sup>2</sup>,<br>
-  Fei Liu, Sitong Cheng, Liumeng Xue<sup>3</sup>, Lin Li<sup>1†</sup>, Qingyang Hong<sup>1†</sup>
+  Yangzhuo Li<sup>1*</sup>, Yifu Chen<sup>2*</sup>, Shengpeng Ji<sup>2*</sup>, Shangyue Jia<sup>3</sup>,<br>
+  Hongchen Pan<sup>1</sup>, Changhao Pan<sup>2</sup>, Jingyu Lu<sup>2</sup>, Tianle Liang<sup>2</sup>,<br>
+  Haorong Ying<sup>1</sup>, Wenrui Liu<sup>2</sup>, Sitong Cheng<sup>4</sup>, Fei Liu<sup>5</sup>,<br>
+  Zhou Zhao<sup>2</sup>, Liumeng Xue<sup>3</sup>, Lin Li<sup>1†</sup>, Qingyang Hong<sup>1†</sup>
 </p>
 
 <p align="center">
   <sup>1</sup> Xiamen University &nbsp;·&nbsp; <sup>2</sup> Zhejiang University &nbsp;·&nbsp; <sup>3</sup> Nanjing University<br>
+  <sup>4</sup> Hong Kong University of Science and Technology<br>
+  <sup>5</sup> University of Science and Technology of China<br>
   <sup>*</sup> Equal contribution. &nbsp; <sup>†</sup> Corresponding authors.<br>
   <a href="mailto:liyangzhuo49@gmail.com">liyangzhuo49@gmail.com</a>
 </p>
@@ -254,8 +257,8 @@ This checks data loading and the provider registry. For full training, review th
   author = {Li, Yangzhuo and Chen, Yifu and Ji, Shengpeng and
             Jia, Shangyue and Pan, Hongchen and Pan, Changhao and
             Lu, Jingyu and Liang, Tianle and Ying, Haorong and
-            Liu, Wenrui and Liu, Fei and Cheng, Sitong and
-            Xue, Liumeng and Li, Lin and Hong, Qingyang},
+            Liu, Wenrui and Cheng, Sitong and Liu, Fei and
+            Zhao, Zhou and Xue, Liumeng and Li, Lin and Hong, Qingyang},
   year   = {2026},
   eprint = {2612.41890},
   archivePrefix = {arXiv},
